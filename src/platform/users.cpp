@@ -77,7 +77,7 @@ template <std::size_t N>
     // getpwent() keeps its position and its entry in static state, and jobs on several threads list the accounts: one
     // at a time. Nothing else in Housewerk calls these functions, and no entry is used after the lock.
     static std::mutex listing{};
-    const std::lock_guard<std::mutex> lock{listing};
+    const std::scoped_lock lock{listing};
     ::setpwent();                            // NOLINT(concurrency-mt-unsafe): under the lock
     for (const passwd* entry{::getpwent()};  // NOLINT(concurrency-mt-unsafe): under the lock
          (entry != nullptr) && (accounts.size() < kMaxAccounts);
