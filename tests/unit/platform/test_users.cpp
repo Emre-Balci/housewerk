@@ -1,8 +1,11 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <atomic>
+#include <cstdint>
 #include <cstdio>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "platform/environment.hpp"
@@ -102,6 +105,34 @@ TEST_CASE(the_real_system_lists_this_process_account) {
         house::platform::read_accounts(house::platform::SystemRoots{})};
     REQUIRE(accounts.has_value());
     CHECK(house::platform::find_account(accounts.value(), ::getuid()) != nullptr);
+}
+
+TEST_CASE(accounts_listed_by_several_threads_are_not_mixed_up) {
+    // The window's jobs do this. Without a lock the entries of one listing end up in another.
+    const auto listing = []() {
+        std::string text{};
+        const house::Expected<std::vector<Account>> accounts{
+            house::platform::read_accounts(house::platform::SystemRoots{})};
+        for (const Account& account : accounts.has_value() ? accounts.value() : std::vector<Account>{}) {
+            text += account.name + ':' + std::to_string(account.uid) + ':' + account.home + '\n';
+        }
+        return text;
+    };
+    const std::string expected{listing()};
+    std::atomic<std::uint32_t> wrong{0U};
+    std::vector<std::thread> threads{};
+    for (std::uint32_t thread{0U}; thread < 4U; ++thread) {
+        threads.emplace_back([&]() {
+            for (std::uint32_t round{0U}; round < 25U; ++round) {
+                wrong += (listing() == expected) ? 0U : 1U;
+            }
+        });
+    }
+    for (std::thread& thread : threads) {
+        thread.join();
+    }
+    CHECK(!expected.empty());
+    CHECK(wrong.load() == 0U);
 }
 
 TEST_CASE(identity_of_a_normal_user_targets_itself) {
