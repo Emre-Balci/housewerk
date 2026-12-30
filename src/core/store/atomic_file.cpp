@@ -216,8 +216,7 @@ namespace {
     if (::fstat(parent, &folder) != 0) {
         return folder_mode_for(false, 1U, 0U);
     }
-    return folder_mode_for(::geteuid() == 0U, static_cast<std::uint32_t>(folder.st_uid),
-                           static_cast<std::uint32_t>(folder.st_mode));
+    return folder_mode_for(::geteuid() == 0U, std::uint32_t{folder.st_uid}, std::uint32_t{folder.st_mode});
 }
 
 /// Opens the folder @p component of the folder open at @p parent: through a link only root can have made, and made

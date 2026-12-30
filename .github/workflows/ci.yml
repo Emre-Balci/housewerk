@@ -52,7 +52,7 @@ jobs:
         if: failure()
         shell: bash
         run: |
-          cat build.log test.log 2>/dev/null | grep -aE 'error[: ]|warning:|FAILED|\(Failed\)|\*\*\*' | sort -u | head -n 10 | sed 's/^/::error::/'
+          cat build.log test.log 2>/dev/null | grep -aE 'error[: ]|warning:|SUMMARY:|FAILED|\(Failed\)|\*\*\*' | sort -u | head -n 10 | sed 's/^/::error::/' || true
       # The runner is a disposable machine, so the tests that need root run here (AGENTS.md: never as root on a
       # workstation): dropping privileges to another account, reading other users' processes.
       - name: Test as root
@@ -80,7 +80,7 @@ jobs:
       - name: Check out stb for letterwerk
         run: git -C external/letterwerk submodule update --init external/stb
       - name: Versions
-        run: g++ --version && cmake --version && ldd --version | head -1
+        run: g++ --version && cmake --version && ldd --version | sed -n 1p
       - name: Configure
         run: cmake --preset headless
       - name: Build
@@ -93,7 +93,7 @@ jobs:
         if: failure()
         shell: bash
         run: |
-          cat build.log test.log 2>/dev/null | grep -aE 'error[: ]|warning:|FAILED|\(Failed\)|\*\*\*' | sort -u | head -n 10 | sed 's/^/::error::/'
+          cat build.log test.log 2>/dev/null | grep -aE 'error[: ]|warning:|SUMMARY:|FAILED|\(Failed\)|\*\*\*' | sort -u | head -n 10 | sed 's/^/::error::/' || true
 
   # glibc 2.28, the RHEL 8 baseline, with the GCC 12 toolset (the system GCC 8 is too old for some C++17).
   baseline-almalinux-8:
@@ -120,7 +120,7 @@ jobs:
       - name: Configure
         run: |
           source /opt/rh/gcc-toolset-12/enable
-          ldd --version | head -1
+          ldd --version | sed -n 1p
           cmake --preset headless
       - name: Build
         run: |
@@ -134,7 +134,7 @@ jobs:
         if: failure()
         shell: bash
         run: |
-          cat build.log test.log 2>/dev/null | grep -aE 'error[: ]|warning:|FAILED|\(Failed\)|\*\*\*' | sort -u | head -n 10 | sed 's/^/::error::/'
+          cat build.log test.log 2>/dev/null | grep -aE 'error[: ]|warning:|SUMMARY:|FAILED|\(Failed\)|\*\*\*' | sort -u | head -n 10 | sed 's/^/::error::/' || true
       # Informational: the newest glibc symbol version the binary needs. The 2.28 baseline means it stays <= 2.28.
       - name: Highest glibc symbol version required
         run: objdump -T build/headless/housewerk | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1

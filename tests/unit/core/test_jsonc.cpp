@@ -47,6 +47,14 @@ TEST_CASE(jsonc_member_is_added_after_the_last_one) {
     CHECK(set("  \n") == "{\n    \"C_Cpp.intelliSenseCacheSize\": 1024\n}\n");
 }
 
+TEST_CASE(jsonc_member_is_added_after_the_real_trailing_comma) {
+    // A comma inside the comment between the last value and its comma is not the one to write after.
+    CHECK(set("{\"a\": 1 /* one, two */, }") ==
+          "{\"a\": 1 /* one, two */,\n    \"C_Cpp.intelliSenseCacheSize\": 1024 }");
+    CHECK(set("{\"a\": 1 // one, two\n, // three, four\n}") ==
+          "{\"a\": 1 // one, two\n,\n    \"C_Cpp.intelliSenseCacheSize\": 1024 // three, four\n}");
+}
+
 TEST_CASE(jsonc_refuses_what_is_not_an_object) {
     CHECK(!house::core::set_jsonc_member("[]", "a", "1").has_value());
     CHECK(!house::core::set_jsonc_member("{\"a\" 1}", "a", "1").has_value());

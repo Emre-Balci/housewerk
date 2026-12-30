@@ -30,7 +30,7 @@ namespace {
     if (::lstat(path.c_str(), &info) != 0) {
         return FileIdentity{};
     }
-    return FileIdentity{static_cast<std::uint64_t>(info.st_dev), static_cast<std::uint64_t>(info.st_ino),
+    return FileIdentity{std::uint64_t{info.st_dev}, std::uint64_t{info.st_ino},
                         static_cast<std::uint64_t>(info.st_size)};
 }
 

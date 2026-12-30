@@ -103,9 +103,8 @@ struct RegularFile final {
     RegularFile file{};
     if ((::lstat(path.c_str(), &info) == 0) && S_ISREG(info.st_mode)) {
         file.found = true;
-        file.identity =
-            platform::FileIdentity{static_cast<std::uint64_t>(info.st_dev), static_cast<std::uint64_t>(info.st_ino),
-                                   static_cast<std::uint64_t>(info.st_size)};
+        file.identity = platform::FileIdentity{std::uint64_t{info.st_dev}, std::uint64_t{info.st_ino},
+                                               static_cast<std::uint64_t>(info.st_size)};
         file.bytes = static_cast<std::uint64_t>(info.st_blocks) * kBlockBytes;
     }
     return file;

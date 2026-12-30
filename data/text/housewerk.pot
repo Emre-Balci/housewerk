@@ -4729,7 +4729,7 @@ msgstr ""
 msgid "it is the connection this program runs over ({0}, pid {1}): closing it would cut you off"
 msgstr ""
 
-#: src/features/finder/finder_items.cpp:134
+#: src/features/finder/finder_items.cpp:133
 msgid "it is the copy that is kept"
 msgstr ""
 
@@ -4851,11 +4851,11 @@ msgstr ""
 msgid "no items"
 msgstr ""
 
-#: src/features/finder/finder_items.cpp:129
+#: src/features/finder/finder_items.cpp:128
 msgid "no longer a regular file"
 msgstr ""
 
-#: src/features/finder/finder_items.cpp:144
+#: src/features/finder/finder_items.cpp:143
 msgid "no longer the same as the copy that is kept"
 msgstr ""
 
@@ -5289,7 +5289,7 @@ msgstr ""
 msgid "the connection {0} of {1}"
 msgstr ""
 
-#: src/features/finder/finder_items.cpp:230
+#: src/features/finder/finder_items.cpp:229
 msgid "the copy to keep is gone, so no copy is removed"
 msgstr ""
 

@@ -16,3 +16,5 @@ deadlock:libgallium*
 mutex:libGLX_mesa*
 mutex:libgallium*
 mutex:libEGL_mesa*
+# GLFW locks its own mutex through code TSan did not see either.
+mutex:libglfw*

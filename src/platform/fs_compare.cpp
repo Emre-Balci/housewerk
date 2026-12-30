@@ -58,8 +58,8 @@ public:
         if (::fstat(fd_, &info) != 0) {
             return takt::Status::kSystemError;
         }
-        const bool same{S_ISREG(info.st_mode) && (static_cast<std::uint64_t>(info.st_dev) == expected.device) &&
-                        (static_cast<std::uint64_t>(info.st_ino) == expected.inode) &&
+        const bool same{S_ISREG(info.st_mode) && (std::uint64_t{info.st_dev} == expected.device) &&
+                        (std::uint64_t{info.st_ino} == expected.inode) &&
                         (static_cast<std::uint64_t>(info.st_size) == expected.size)};
         return same ? takt::Status::kOk : takt::Status::kNotFound;
     }
