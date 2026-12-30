@@ -1,0 +1,255 @@
+{
+    "version": 3,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 21,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "base",
+            "hidden": true,
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Linux"
+            }
+        },
+        {
+            "name": "gcc-debug",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "g++",
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "gcc-release",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "g++",
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+            }
+        },
+        {
+            "name": "clang-debug",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "clang++",
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "clang-release",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "clang++",
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+            }
+        },
+        {
+            "name": "asan",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "clang++",
+                "CMAKE_BUILD_TYPE": "Debug",
+                "TAKT_SANITIZER": "address,undefined"
+            }
+        },
+        {
+            "name": "tsan",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "clang++",
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+                "TAKT_SANITIZER": "thread"
+            }
+        },
+        {
+            "name": "tidy",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "clang++",
+                "CMAKE_BUILD_TYPE": "Debug",
+                "HOUSE_ENABLE_CLANG_TIDY": "ON"
+            }
+        },
+        {
+            "name": "headless",
+            "inherits": "base",
+            "description": "As packaged for servers: no window, no GUI libraries needed",
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "g++",
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+                "HOUSE_BUILD_GUI": "OFF"
+            }
+        },
+        {
+            "name": "light",
+            "inherits": "base",
+            "description": "housewerk-light's feature set, built against this system's libc",
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "g++",
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+                "HOUSE_BUILD_GUI": "OFF",
+                "HOUSE_UPDATE_CHECK": "OFF"
+            }
+        },
+        {
+            "name": "light-static",
+            "inherits": "base",
+            "description": "housewerk-light as one static binary; needs a musl toolchain (the CI's Alpine job)",
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "g++",
+                "CMAKE_BUILD_TYPE": "MinSizeRel",
+                "HOUSE_BUILD_GUI": "OFF",
+                "HOUSE_UPDATE_CHECK": "OFF",
+                "HOUSE_LIGHT_STATIC": "ON"
+            }
+        },
+        {
+            "name": "static",
+            "inherits": "base",
+            "description": "housewerk (CLI and TUI) and housewerk-light as static binaries, without the window or the update check; needs a musl toolchain (Alpine)",
+            "cacheVariables": {
+                "CMAKE_CXX_COMPILER": "g++",
+                "CMAKE_BUILD_TYPE": "Release",
+                "HOUSE_BUILD_GUI": "OFF",
+                "HOUSE_UPDATE_CHECK": "OFF",
+                "HOUSE_STATIC": "ON",
+                "HOUSE_LIGHT_STATIC": "ON"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "gcc-debug",
+            "configurePreset": "gcc-debug"
+        },
+        {
+            "name": "gcc-release",
+            "configurePreset": "gcc-release"
+        },
+        {
+            "name": "clang-debug",
+            "configurePreset": "clang-debug"
+        },
+        {
+            "name": "clang-release",
+            "configurePreset": "clang-release"
+        },
+        {
+            "name": "asan",
+            "configurePreset": "asan"
+        },
+        {
+            "name": "tsan",
+            "configurePreset": "tsan"
+        },
+        {
+            "name": "tidy",
+            "configurePreset": "tidy"
+        },
+        {
+            "name": "headless",
+            "configurePreset": "headless"
+        },
+        {
+            "name": "light",
+            "configurePreset": "light",
+            "targets": [
+                "housewerk-light",
+                "housewerk",
+                "housewerk-docgen",
+                "house_tests",
+                "house_platform_tests"
+            ]
+        },
+        {
+            "name": "light-static",
+            "configurePreset": "light-static",
+            "targets": [
+                "housewerk-light",
+                "housewerk",
+                "housewerk-docgen",
+                "house_tests",
+                "house_platform_tests"
+            ]
+        },
+        {
+            "name": "static",
+            "configurePreset": "static",
+            "targets": [
+                "housewerk",
+                "housewerk-light",
+                "housewerk-docgen",
+                "house_tests",
+                "house_platform_tests"
+            ]
+        }
+    ],
+    "testPresets": [
+        {
+            "name": "base",
+            "hidden": true,
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "noTestsAction": "default"
+            }
+        },
+        {
+            "name": "gcc-debug",
+            "inherits": "base",
+            "configurePreset": "gcc-debug"
+        },
+        {
+            "name": "gcc-release",
+            "inherits": "base",
+            "configurePreset": "gcc-release"
+        },
+        {
+            "name": "clang-debug",
+            "inherits": "base",
+            "configurePreset": "clang-debug"
+        },
+        {
+            "name": "clang-release",
+            "inherits": "base",
+            "configurePreset": "clang-release"
+        },
+        {
+            "name": "asan",
+            "inherits": "base",
+            "configurePreset": "asan"
+        },
+        {
+            "name": "tsan",
+            "inherits": "base",
+            "configurePreset": "tsan"
+        },
+        {
+            "name": "tidy",
+            "inherits": "base",
+            "configurePreset": "tidy"
+        },
+        {
+            "name": "headless",
+            "inherits": "base",
+            "configurePreset": "headless"
+        },
+        {
+            "name": "light",
+            "inherits": "base",
+            "configurePreset": "light"
+        },
+        {
+            "name": "static",
+            "inherits": "base",
+            "configurePreset": "static"
+        }
+    ]
+}

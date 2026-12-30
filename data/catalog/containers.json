@@ -1,0 +1,237 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": "containers.docker.build-cache",
+      "name": "Docker build cache",
+      "description": "Layers and files Docker kept from earlier image builds (`docker builder prune`). The next builds take longer until it fills again. Volumes are never touched.",
+      "group": "developer",
+      "scope": "system",
+      "tags": [
+        "container"
+      ],
+      "action": {
+        "id": "run",
+        "command": [
+          "docker",
+          "builder",
+          "prune",
+          "--force"
+        ],
+        "description": "Docker build cache"
+      },
+      "probe": {
+        "id": "container-df",
+        "engine": "docker",
+        "kinds": [
+          "Build Cache"
+        ]
+      },
+      "checked_by_default": true
+    },
+    {
+      "id": "containers.docker.images",
+      "name": "Docker images not used by a container",
+      "description": "Every image no container uses, tagged or not (`docker image prune --all`). They are downloaded or built again when needed, which takes time and bandwidth. Volumes are never touched.",
+      "group": "developer",
+      "scope": "system",
+      "tags": [
+        "container"
+      ],
+      "action": {
+        "id": "run",
+        "command": [
+          "docker",
+          "image",
+          "prune",
+          "--all",
+          "--force"
+        ],
+        "description": "Docker images not used by a container"
+      },
+      "probe": {
+        "id": "container-df",
+        "engine": "docker",
+        "kinds": [
+          "Images"
+        ]
+      },
+      "checked_by_default": false
+    },
+    {
+      "id": "containers.docker.stopped",
+      "name": "Stopped Docker containers",
+      "description": "Containers that are not running (`docker container prune`). Whatever a stopped container wrote inside itself is lost; start them again from their image if needed. Volumes are never touched.",
+      "group": "developer",
+      "scope": "system",
+      "tags": [
+        "container"
+      ],
+      "action": {
+        "id": "run",
+        "command": [
+          "docker",
+          "container",
+          "prune",
+          "--force"
+        ],
+        "description": "Stopped Docker containers"
+      },
+      "probe": {
+        "id": "container-df",
+        "engine": "docker",
+        "kinds": [
+          "Containers"
+        ]
+      },
+      "checked_by_default": false
+    },
+    {
+      "id": "containers.podman.build-cache",
+      "name": "Podman build cache and dangling images",
+      "description": "Images without a name left by Podman builds (`podman image prune`), for this account's own (rootless) Podman. Volumes are never touched.",
+      "group": "developer",
+      "scope": "user",
+      "tags": [
+        "container"
+      ],
+      "action": {
+        "id": "run",
+        "command": [
+          "podman",
+          "image",
+          "prune",
+          "--force"
+        ],
+        "description": "Podman build cache and dangling images"
+      },
+      "probe": {
+        "id": "container-df",
+        "engine": "podman",
+        "kinds": [
+          "Build Cache"
+        ]
+      },
+      "checked_by_default": true
+    },
+    {
+      "id": "containers.podman.images",
+      "name": "Podman images not used by a container",
+      "description": "Every image no container uses (`podman image prune --all`), for this account's own Podman. Pulled or built again when needed. Volumes are never touched.",
+      "group": "developer",
+      "scope": "user",
+      "tags": [
+        "container"
+      ],
+      "action": {
+        "id": "run",
+        "command": [
+          "podman",
+          "image",
+          "prune",
+          "--all",
+          "--force"
+        ],
+        "description": "Podman images not used by a container"
+      },
+      "probe": {
+        "id": "container-df",
+        "engine": "podman",
+        "kinds": [
+          "Images"
+        ]
+      },
+      "checked_by_default": false
+    },
+    {
+      "id": "containers.podman.stopped",
+      "name": "Stopped Podman containers",
+      "description": "Containers that are not running (`podman container prune`), for this account's own Podman. What they wrote inside themselves is lost. Volumes are never touched.",
+      "group": "developer",
+      "scope": "user",
+      "tags": [
+        "container"
+      ],
+      "action": {
+        "id": "run",
+        "command": [
+          "podman",
+          "container",
+          "prune",
+          "--force"
+        ],
+        "description": "Stopped Podman containers"
+      },
+      "probe": {
+        "id": "container-df",
+        "engine": "podman",
+        "kinds": [
+          "Containers"
+        ]
+      },
+      "checked_by_default": false
+    },
+    {
+      "id": "containers.podman-root.images",
+      "name": "Podman images not used by a container (system)",
+      "description": "Every image no container of root's Podman uses (`podman image prune --all`, run as root). Pulled or built again when needed. Volumes are never touched.",
+      "group": "developer",
+      "scope": "system",
+      "tags": [
+        "container"
+      ],
+      "action": {
+        "id": "run",
+        "command": [
+          "podman",
+          "image",
+          "prune",
+          "--all",
+          "--force"
+        ],
+        "description": "Podman images not used by a container (system)"
+      },
+      "probe": {
+        "id": "container-df",
+        "engine": "podman",
+        "kinds": [
+          "Images"
+        ]
+      },
+      "checked_by_default": false
+    },
+    {
+      "id": "containers.crictl.images",
+      "name": "Kubernetes node: unused images",
+      "description": "Images of the container runtime that no container on this node uses (`crictl rmi --prune`). The kubelet pulls them again when a pod needs them. The size shown is everything the runtime keeps, not only the unused part.",
+      "group": "developer",
+      "scope": "system",
+      "tags": [
+        "container",
+        "kubernetes"
+      ],
+      "action": {
+        "id": "run",
+        "command": [
+          "crictl",
+          "rmi",
+          "--prune"
+        ],
+        "description": "crictl removes unused images"
+      },
+      "probe": {
+        "id": "command-json",
+        "command": [
+          "crictl",
+          "imagefsinfo",
+          "--output",
+          "json"
+        ],
+        "keys": [
+          "status.usedBytes.value"
+        ]
+      },
+      "checked_by_default": false
+    }
+  ]
+}

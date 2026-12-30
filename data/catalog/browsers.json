@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": "browser.firefox.cache",
+      "name": "Firefox cache",
+      "description": "Web pages, pictures and scripts Firefox keeps to show sites faster. It fills again as you browse; sites may load slower for a while. Close Firefox first.",
+      "group": "safe",
+      "tags": [
+        "browser"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/mozilla/firefox/*/cache2",
+        "~/snap/firefox/common/.cache/mozilla/firefox/*/cache2",
+        "~/.var/app/org.mozilla.firefox/cache/mozilla/firefox/*/cache2"
+      ],
+      "guard_process": [
+        "firefox",
+        "firefox-bin"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "browser.chrome.cache",
+      "name": "Google Chrome cache",
+      "description": "Web pages, pictures and scripts Google Chrome keeps to show sites faster. It fills again as you browse; sites may load slower for a while. Close Google Chrome first.",
+      "group": "safe",
+      "tags": [
+        "browser"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/google-chrome/*/Cache",
+        "${XDG_CACHE_HOME}/google-chrome/*/Code Cache",
+        "~/.var/app/com.google.Chrome/cache/google-chrome/*/Cache"
+      ],
+      "guard_process": [
+        "chrome"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "browser.chromium.cache",
+      "name": "Chromium cache",
+      "description": "Web pages, pictures and scripts Chromium keeps to show sites faster. It fills again as you browse; sites may load slower for a while. Close Chromium first.",
+      "group": "safe",
+      "tags": [
+        "browser"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/chromium/*/Cache",
+        "${XDG_CACHE_HOME}/chromium/*/Code Cache",
+        "~/snap/chromium/common/.cache/chromium/*/Cache",
+        "~/snap/chromium/common/.cache/chromium/*/Code Cache",
+        "~/.var/app/org.chromium.Chromium/cache/chromium/*/Cache"
+      ],
+      "guard_process": [
+        "chromium",
+        "chromium-browser",
+        "chrome"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "browser.brave.cache",
+      "name": "Brave cache",
+      "description": "Web pages, pictures and scripts Brave keeps to show sites faster. It fills again as you browse; sites may load slower for a while. Close Brave first.",
+      "group": "safe",
+      "tags": [
+        "browser"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/BraveSoftware/Brave-Browser/*/Cache",
+        "${XDG_CACHE_HOME}/BraveSoftware/Brave-Browser/*/Code Cache",
+        "~/snap/brave/common/.cache/BraveSoftware/Brave-Browser/*/Cache",
+        "~/.var/app/com.brave.Browser/cache/BraveSoftware/Brave-Browser/*/Cache"
+      ],
+      "guard_process": [
+        "brave"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "browser.vivaldi.cache",
+      "name": "Vivaldi cache",
+      "description": "Web pages, pictures and scripts Vivaldi keeps to show sites faster. It fills again as you browse; sites may load slower for a while. Close Vivaldi first.",
+      "group": "safe",
+      "tags": [
+        "browser"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/vivaldi/*/Cache",
+        "${XDG_CACHE_HOME}/vivaldi/*/Code Cache"
+      ],
+      "guard_process": [
+        "vivaldi-bin",
+        "vivaldi"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "browser.opera.cache",
+      "name": "Opera cache",
+      "description": "Web pages, pictures and scripts Opera keeps to show sites faster. It fills again as you browse; sites may load slower for a while. Close Opera first.",
+      "group": "safe",
+      "tags": [
+        "browser"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/opera/Cache",
+        "${XDG_CACHE_HOME}/opera/Code Cache"
+      ],
+      "guard_process": [
+        "opera"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "browser.edge.cache",
+      "name": "Microsoft Edge cache",
+      "description": "Web pages, pictures and scripts Microsoft Edge keeps to show sites faster. It fills again as you browse; sites may load slower for a while. Close Microsoft Edge first.",
+      "group": "safe",
+      "tags": [
+        "browser"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/microsoft-edge/*/Cache",
+        "${XDG_CACHE_HOME}/microsoft-edge/*/Code Cache",
+        "~/.var/app/com.microsoft.Edge/cache/microsoft-edge/*/Cache"
+      ],
+      "guard_process": [
+        "msedge",
+        "microsoft-edge"
+      ],
+      "checked_by_default": true
+    }
+  ]
+}

@@ -1,0 +1,312 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": "dev.cache.maven",
+      "name": "Maven repository",
+      "description": "The libraries Maven downloaded for every project (~/.m2/repository). It is filled again by the next build, which downloads or compiles what it needs and takes longer.",
+      "group": "developer",
+      "tags": [
+        "developer",
+        "java"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "~/.m2/repository"
+      ],
+      "checked_by_default": false,
+      "guard_process": [
+        "mvn",
+        "java"
+      ]
+    },
+    {
+      "id": "dev.cache.gradle",
+      "name": "Gradle caches",
+      "description": "Gradle's caches and the Gradle versions its wrapper downloaded (~/.gradle, or GRADLE_USER_HOME). It is filled again by the next build, which downloads or compiles what it needs and takes longer.",
+      "group": "developer",
+      "tags": [
+        "developer",
+        "java"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "~/.gradle/caches",
+        "~/.gradle/wrapper/dists",
+        "${GRADLE_USER_HOME}/caches",
+        "${GRADLE_USER_HOME}/wrapper/dists"
+      ],
+      "checked_by_default": false,
+      "guard_process": [
+        "java",
+        "gradle"
+      ]
+    },
+    {
+      "id": "dev.cache.cargo",
+      "name": "Cargo registry",
+      "description": "Crates Cargo downloaded and unpacked, and git dependencies (~/.cargo, or CARGO_HOME). Installed tools in ~/.cargo/bin are not touched. It is filled again by the next build, which downloads or compiles what it needs and takes longer.",
+      "group": "developer",
+      "tags": [
+        "developer",
+        "rust"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "~/.cargo/registry/cache",
+        "~/.cargo/registry/src",
+        "~/.cargo/git/checkouts",
+        "${CARGO_HOME}/registry/cache",
+        "${CARGO_HOME}/registry/src",
+        "${CARGO_HOME}/git/checkouts"
+      ],
+      "checked_by_default": false,
+      "guard_process": [
+        "cargo",
+        "rustc"
+      ]
+    },
+    {
+      "id": "dev.cache.go-build",
+      "name": "Go build cache",
+      "description": "Compiled packages of the Go toolchain (~/.cache/go-build, or GOCACHE). It is filled again by the next build, which downloads or compiles what it needs and takes longer.",
+      "group": "developer",
+      "tags": [
+        "developer",
+        "go"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/go-build",
+        "${GOCACHE}"
+      ],
+      "checked_by_default": true,
+      "guard_process": [
+        "go"
+      ]
+    },
+    {
+      "id": "dev.cache.go-modules",
+      "name": "Go module cache",
+      "description": "Modules Go downloaded (~/go/pkg/mod, or GOMODCACHE), removed by `go clean -modcache` because Go makes them read-only. It is filled again by the next build, which downloads or compiles what it needs and takes longer.",
+      "group": "developer",
+      "tags": [
+        "developer",
+        "go"
+      ],
+      "action": {
+        "id": "run",
+        "command": [
+          "go",
+          "clean",
+          "-modcache"
+        ],
+        "description": "Go removes its module cache"
+      },
+      "paths": [
+        "~/go/pkg/mod",
+        "${GOMODCACHE}"
+      ],
+      "checked_by_default": false,
+      "guard_process": [
+        "go"
+      ]
+    },
+    {
+      "id": "dev.cache.deno",
+      "name": "Deno cache",
+      "description": "Modules and compiled code Deno keeps (~/.cache/deno, or DENO_DIR). It is filled again by the next build, which downloads or compiles what it needs and takes longer.",
+      "group": "developer",
+      "tags": [
+        "developer",
+        "node"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/deno",
+        "${DENO_DIR}"
+      ],
+      "checked_by_default": false,
+      "guard_process": [
+        "deno"
+      ]
+    },
+    {
+      "id": "dev.cache.yarn-berry",
+      "name": "Yarn 2+ global cache",
+      "description": "Packages Yarn 2 and newer keep in their global cache (~/.yarn/berry/cache). Projects with their own cache folder are not touched. It is filled again by the next build, which downloads or compiles what it needs and takes longer.",
+      "group": "developer",
+      "tags": [
+        "developer",
+        "node"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "~/.yarn/berry/cache"
+      ],
+      "checked_by_default": false,
+      "guard_process": [
+        "yarn"
+      ]
+    },
+    {
+      "id": "dev.cache.bun",
+      "name": "Bun install cache",
+      "description": "Packages Bun downloaded (~/.bun/install/cache). It is filled again by the next build, which downloads or compiles what it needs and takes longer.",
+      "group": "developer",
+      "tags": [
+        "developer",
+        "node"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "~/.bun/install/cache",
+        "${BUN_INSTALL_CACHE_DIR}"
+      ],
+      "checked_by_default": false,
+      "guard_process": [
+        "bun"
+      ]
+    },
+    {
+      "id": "dev.cache.uv",
+      "name": "uv cache",
+      "description": "Packages and environments the uv Python tool keeps (~/.cache/uv, or UV_CACHE_DIR). It is filled again by the next build, which downloads or compiles what it needs and takes longer.",
+      "group": "developer",
+      "tags": [
+        "developer",
+        "python"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/uv",
+        "${UV_CACHE_DIR}"
+      ],
+      "checked_by_default": false,
+      "guard_process": [
+        "uv"
+      ]
+    },
+    {
+      "id": "dev.cache.vcpkg",
+      "name": "vcpkg binary cache",
+      "description": "Built libraries vcpkg keeps for reuse (~/.cache/vcpkg/archives). It is filled again by the next build, which downloads or compiles what it needs and takes longer.",
+      "group": "developer",
+      "tags": [
+        "developer",
+        "cpp"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/vcpkg/archives",
+        "${VCPKG_DEFAULT_BINARY_CACHE}"
+      ],
+      "checked_by_default": false,
+      "guard_process": [
+        "vcpkg"
+      ]
+    },
+    {
+      "id": "dev.cache.pub",
+      "name": "Dart and Flutter packages",
+      "description": "Packages pub downloaded for Dart and Flutter (~/.pub-cache, or PUB_CACHE). It is filled again by the next build, which downloads or compiles what it needs and takes longer.",
+      "group": "developer",
+      "tags": [
+        "developer",
+        "dart"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "~/.pub-cache/hosted",
+        "~/.pub-cache/git",
+        "${PUB_CACHE}/hosted"
+      ],
+      "checked_by_default": false,
+      "guard_process": [
+        "dart",
+        "flutter"
+      ]
+    },
+    {
+      "id": "dev.cache.ivy-coursier",
+      "name": "sbt, Ivy and Coursier caches",
+      "description": "Libraries sbt, Ivy and Coursier downloaded for Scala and JVM projects. It is filled again by the next build, which downloads or compiles what it needs and takes longer.",
+      "group": "developer",
+      "tags": [
+        "developer",
+        "java",
+        "scala"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "~/.ivy2/cache",
+        "${XDG_CACHE_HOME}/coursier",
+        "~/.sbt/boot"
+      ],
+      "checked_by_default": false,
+      "guard_process": [
+        "java",
+        "sbt"
+      ]
+    },
+    {
+      "id": "dev.cache.ccache",
+      "name": "ccache and sccache",
+      "description": "Compiled objects kept by the compiler caches ccache and sccache. The next builds compile again and are slower until the cache refills.",
+      "group": "developer",
+      "tags": [
+        "developer",
+        "cpp"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/ccache",
+        "~/.ccache",
+        "${CCACHE_DIR}",
+        "${XDG_CACHE_HOME}/sccache",
+        "${SCCACHE_DIR}"
+      ],
+      "checked_by_default": false,
+      "guard_process": [
+        "ccache",
+        "sccache"
+      ]
+    },
+    {
+      "id": "dev.cache.test-browsers",
+      "name": "Browsers for test tools",
+      "description": "Browsers that Playwright, Puppeteer, Cypress and Selenium downloaded to run tests. Downloaded again by the next test run that needs them, which takes a while.",
+      "group": "developer",
+      "tags": [
+        "developer",
+        "node",
+        "testing"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/ms-playwright",
+        "${PLAYWRIGHT_BROWSERS_PATH}",
+        "${XDG_CACHE_HOME}/puppeteer",
+        "${XDG_CACHE_HOME}/Cypress",
+        "${XDG_CACHE_HOME}/selenium"
+      ],
+      "checked_by_default": false
+    },
+    {
+      "id": "dev.cache.electron",
+      "name": "Electron downloads",
+      "description": "Electron versions and build tools that electron and electron-builder downloaded to build apps. It is filled again by the next build, which downloads or compiles what it needs and takes longer.",
+      "group": "developer",
+      "tags": [
+        "developer",
+        "node"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/electron",
+        "${XDG_CACHE_HOME}/electron-builder"
+      ],
+      "checked_by_default": false
+    }
+  ]
+}

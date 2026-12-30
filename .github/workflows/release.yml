@@ -1,0 +1,354 @@
+# Builds the release files of a tag and prepares a DRAFT GitHub release: a person reads it and publishes it.
+#
+#   git tag v0.1.0 && git push origin v0.1.0        (or run this workflow by hand with the tag as input)
+#
+# Files: .deb and .rpm (cpack), the CLI tarball, the static housewerk and housewerk-light (musl), the AppImage
+# (optional), and SHA256SUMS with its signature. scripts/release-local.sh makes the same files on a developer
+# machine when Actions cannot be used (docs/ARCHITECTURE.md, "Making a release").
+#
+# Actions are referenced by tag as in ci.yml.
+#
+# Signing, in this order: a detached GPG signature when the secret RELEASE_GPG_KEY (an armored private key, no
+# passphrase) is set; otherwise cosign keyless signing (GitHub OIDC; needs the repository's workflow permissions to
+# allow id-token); the job finds out which applies and never invents a signature. Without a GPG key, cosign is used.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to release (must equal "v" + the VERSION file), e.g. v0.1.0'
+        required: true
+        type: string
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # The tag being released: the pushed tag, or the input of a manual run. Used through the environment only,
+  # never pasted into a script, so a tag name cannot inject commands.
+  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+
+jobs:
+  check-tag:
+    name: Check the tag equals v + VERSION
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          submodules: false
+      - name: Compare
+        run: |
+          version="$(head -n 1 VERSION | tr -d '[:space:]')"
+          if [ "$RELEASE_TAG" != "v$version" ]; then
+            echo "::error::tag '$RELEASE_TAG' is not v$version (the VERSION file)"
+            exit 1
+          fi
+          echo "Releasing $RELEASE_TAG"
+
+  # Packages on Ubuntu 20.04 (GCC 9, glibc 2.31): the library dependencies cpack finds for housewerk-gui are the oldest
+  # that work. The `housewerk` package carries the static musl housewerk of static-musl (HOUSE_PACKAGE_PROGRAM), so it
+  # needs no library at all.
+  packages:
+    name: .deb and .rpm
+    needs: [check-tag, static-musl]
+    runs-on: ubuntu-latest
+    container: ubuntu:20.04
+    permissions:
+      contents: read
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install tools
+        run: |
+          apt-get update
+          apt-get install -y build-essential git ninja-build python3-pip ca-certificates rpm cpio \
+              libglfw3-dev libgl-dev libcurl4-openssl-dev
+          pip3 install cmake
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          submodules: true
+      - name: Check out stb for letterwerk
+        run: git -C external/letterwerk submodule update --init external/stb
+      - uses: actions/download-artifact@v4
+        with:
+          name: static
+          path: static
+      # GCC 9 rejects one cast that newer compilers accept, so warnings are not errors here.
+      - name: Configure
+        run: |
+          version="$(head -n 1 VERSION | tr -d '[:space:]')"
+          program="$PWD/static/housewerk-static-${version}-linux-$(uname -m)"
+          chmod +x "$program"
+          cmake -S . -B build/packages -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+            -DHOUSE_UPDATE_CHECK=OFF -DHOUSE_BUILD_TESTS=OFF -DHOUSE_BUILD_LIGHT=OFF \
+            -DHOUSE_WARNINGS_AS_ERRORS=OFF -DHOUSE_PACKAGE_PROGRAM="$program"
+      - name: Build
+        run: cmake --build build/packages
+      - name: Package
+        run: cd build/packages && cpack
+      - name: Check the packaged housewerk is static
+        run: |
+          set -e
+          ls -l build/packages/*.deb build/packages/*.rpm
+          for deb in build/packages/housewerk_*.deb; do
+            rm -rf /tmp/deb && dpkg-deb -x "$deb" /tmp/deb
+            if readelf -l /tmp/deb/usr/bin/housewerk | grep -q INTERP; then echo "$deb: housewerk is dynamic"; exit 1; fi
+          done
+          for rpm in build/packages/housewerk-[0-9]*.rpm; do
+            rm -rf /tmp/rpm && mkdir /tmp/rpm && (cd /tmp/rpm && rpm2cpio "$OLDPWD/$rpm" | cpio -idm --quiet)
+            if readelf -l /tmp/rpm/usr/bin/housewerk | grep -q INTERP; then echo "$rpm: housewerk is dynamic"; exit 1; fi
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: |
+            build/packages/*.deb
+            build/packages/*.rpm
+          if-no-files-found: error
+
+  # The CLI tarball packs the static housewerk of static-musl (packaging/tarball/build.sh checks it).
+  tarball:
+    name: CLI tarball
+    needs: [check-tag, static-musl]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          submodules: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: static
+          path: static
+      - name: Pack
+        run: |
+          version="$(head -n 1 VERSION | tr -d '[:space:]')"
+          program="static/housewerk-static-${version}-linux-$(uname -m)"
+          chmod +x "$program"
+          packaging/tarball/build.sh "$program" build/tarball
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tarball
+          path: build/tarball/*.tar.gz
+          if-no-files-found: error
+
+  # The same steps as light-static-musl in ci.yml.
+  light-static-musl:
+    name: housewerk-light static (musl)
+    needs: check-tag
+    runs-on: ubuntu-latest
+    container: alpine:3.20
+    permissions:
+      contents: read
+    steps:
+      - name: Install tools
+        run: |
+          apk add --no-cache build-base cmake ninja git linux-headers nodejs file
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          submodules: true
+      - name: Check out stb for letterwerk
+        run: git -C external/letterwerk submodule update --init external/stb
+      - name: Configure
+        run: cmake --preset light-static
+      - name: Build
+        run: cmake --build --preset light-static
+      - name: Verify the binary is static
+        run: |
+          bin=build/light-static/housewerk-light
+          file "$bin" | grep -Eq 'statically linked|static-pie linked' || { echo "not statically linked"; exit 1; }
+          if readelf -l "$bin" | grep -q INTERP; then echo "the binary needs a dynamic loader"; exit 1; fi
+          "$bin" version
+      - name: Name the file for the release
+        run: |
+          version="$(head -n 1 VERSION | tr -d '[:space:]')"
+          mkdir -p dist
+          cp build/light-static/housewerk-light "dist/housewerk-light-${version}-linux-$(uname -m)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: light
+          path: dist/housewerk-light-*
+          if-no-files-found: error
+
+  # The same steps as static-musl in ci.yml: housewerk (CLI and TUI) as one static file, without the window and the
+  # update check.
+  static-musl:
+    name: housewerk static (musl)
+    needs: check-tag
+    runs-on: ubuntu-latest
+    container: alpine:3.20
+    permissions:
+      contents: read
+    steps:
+      - name: Install tools
+        run: |
+          apk add --no-cache build-base cmake ninja git linux-headers nodejs file
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          submodules: true
+      - name: Check out stb for letterwerk
+        run: git -C external/letterwerk submodule update --init external/stb
+      - name: Configure
+        run: cmake --preset static -DHOUSE_BUILD_TESTS=OFF
+      - name: Build
+        run: cmake --build --preset static --target housewerk
+      - name: Verify the binary is static
+        run: |
+          bin=build/static/housewerk
+          file "$bin" | grep -Eq 'statically linked|static-pie linked' || { echo "not statically linked"; exit 1; }
+          if readelf -l "$bin" | grep -q INTERP; then echo "the binary needs a dynamic loader"; exit 1; fi
+          "$bin" version
+      - name: Name the file for the release
+        run: |
+          version="$(head -n 1 VERSION | tr -d '[:space:]')"
+          mkdir -p dist
+          cp build/static/housewerk "dist/housewerk-static-${version}-linux-$(uname -m)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: static
+          path: dist/housewerk-static-*
+          if-no-files-found: error
+
+  # OPTIONAL: the AppImage needs linuxdeploy, downloaded from its GitHub release without a checksum (see
+  # packaging/appimage/build.sh). A failure here does not stop the release; the release job takes the AppImage
+  # only if it was built.
+  appimage-optional:
+    name: AppImage (optional, may fail)
+    needs: check-tag
+    runs-on: ubuntu-22.04
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          submodules: true
+      - name: Check out stb for letterwerk
+        run: git -C external/letterwerk submodule update --init external/stb
+      - name: Install tools
+        run: >
+          sudo apt-get update && sudo apt-get install -y
+          ninja-build libglfw3-dev libgl-dev libcurl4-openssl-dev libfuse2 file
+      - name: Build
+        run: packaging/appimage/build.sh --download-tools --build build/appimage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: appimage
+          path: build/appimage/*.AppImage
+          if-no-files-found: error
+
+  release:
+    name: Checksums, signature and draft release
+    needs: [check-tag, packages, tarball, light-static-musl, static-musl, appimage-optional]
+    # The AppImage may have failed; everything else must have passed.
+    if: ${{ !cancelled() && needs.check-tag.result == 'success' && needs.packages.result == 'success' && needs.tarball.result == 'success' && needs.light-static-musl.result == 'success' && needs.static-musl.result == 'success' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write     # creates the draft release
+      id-token: write     # cosign keyless signing (GitHub OIDC)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          submodules: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Collect and checksum
+        run: |
+          cd dist
+          ls -l
+          # One line per file, sorted, never listing SHA256SUMS itself.
+          sha256sum -- $(ls -1 | grep -v -e '^SHA256SUMS' | LC_ALL=C sort) > SHA256SUMS
+          cat SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Decide how to sign
+        id: signing
+        env:
+          GPG_KEY: ${{ secrets.RELEASE_GPG_KEY }}
+        run: |
+          if [ -n "$GPG_KEY" ]; then
+            echo "method=gpg" >> "$GITHUB_OUTPUT"
+          else
+            echo "method=cosign" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Sign with GPG
+        if: steps.signing.outputs.method == 'gpg'
+        env:
+          GPG_KEY: ${{ secrets.RELEASE_GPG_KEY }}
+        run: |
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 "$GNUPGHOME"
+          printf '%s' "$GPG_KEY" | gpg --batch --import
+          gpg --batch --yes --armor --detach-sign --output dist/SHA256SUMS.asc dist/SHA256SUMS
+          gpg --batch --verify dist/SHA256SUMS.asc dist/SHA256SUMS
+          gpg --batch --armor --export > dist/housewerk-release-key.asc
+          rm -rf "$GNUPGHOME"
+      - name: Install cosign
+        if: steps.signing.outputs.method == 'cosign'
+        uses: sigstore/cosign-installer@v3
+      - name: Sign with cosign (keyless)
+        id: cosign
+        if: steps.signing.outputs.method == 'cosign'
+        continue-on-error: true
+        run: |
+          cosign sign-blob --yes --bundle dist/SHA256SUMS.sigstore.json dist/SHA256SUMS
+      - name: Warn when nothing signed the checksums
+        if: steps.signing.outputs.method == 'cosign' && steps.cosign.outcome != 'success'
+        run: |
+          echo "::warning::SHA256SUMS is NOT signed: no RELEASE_GPG_KEY secret, and cosign keyless signing failed."
+          echo "The draft release says so. Sign SHA256SUMS by hand before publishing (scripts/release-local.sh --sign)."
+          echo "UNSIGNED=1" >> "$GITHUB_ENV"
+      - name: Release notes
+        run: |
+          version="$(head -n 1 VERSION | tr -d '[:space:]')"
+          : > notes.md
+          # The CHANGELOG.md section "## [<version>]" up to the next "## [" line, if there is one.
+          if [ -f CHANGELOG.md ]; then
+            awk -v v="$version" '
+              /^## \[/ { if (on) { exit } if (index($0, "## [" v "]") == 1) { on = 1; next } }
+              on { print }' CHANGELOG.md > notes.md
+          fi
+          if [ ! -s notes.md ]; then
+            echo "No CHANGELOG.md section for $version: write the notes before publishing." > notes.md
+          fi
+          {
+            echo
+            echo "Verify the downloads with \`sha256sum -c SHA256SUMS\`."
+            if [ -f dist/SHA256SUMS.asc ]; then
+              echo "\`SHA256SUMS.asc\` is a detached GPG signature (public key: \`housewerk-release-key.asc\`)."
+            elif [ -f dist/SHA256SUMS.sigstore.json ]; then
+              echo "\`SHA256SUMS.sigstore.json\` is a cosign keyless bundle: \`cosign verify-blob --bundle SHA256SUMS.sigstore.json" \
+                   "--certificate-identity-regexp 'https://github.com/.*/housewerk/' --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS\`."
+            else
+              echo "**SHA256SUMS is not signed.** Sign it before publishing."
+            fi
+          } >> notes.md
+          cat notes.md
+      # A draft: nothing is public until a person publishes it. gh comes with the runner.
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$RELEASE_TAG" dist/* --repo "$GITHUB_REPOSITORY" --draft \
+              --verify-tag --title "Housewerk ${RELEASE_TAG#v}" --notes-file notes.md

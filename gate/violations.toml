@@ -1,0 +1,23 @@
+# Violations of housewerk. The shared ones are in hemmwerk/defaults/violations.toml, which also explains the format.
+
+[[violation]]
+check = "tests"
+arguments = ["gate-gcc-release"]
+what = "test that fails"
+append = "tests/unit/core/test_app_info.cpp"
+code = '''
+TEST_CASE(planted) {
+    CHECK(house::core::version().empty());
+}
+'''
+expect = 'house_tests\.core fails in the gate-gcc-release build'
+
+[[violation]]
+check = "fuzz"
+arguments = ["--seconds", "30"]
+commit = true
+what = "path that is not normalised completely"
+replace = "src/platform/paths.cpp"
+find = "normalized += '/';"
+code = "if (!normalized.empty()) { normalized += '/'; }"
+expect = 'fuzz/fuzz_paths\.cpp: .*; repeat it with fuzz_paths'

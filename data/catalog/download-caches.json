@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": "dev.cache.npm",
+      "name": "npm download cache",
+      "description": "Packages npm downloaded (~/.npm/_cacache, or where npm_config_cache points). It fills again when packages are installed, which then downloads them again.",
+      "group": "safe",
+      "tags": [
+        "developer",
+        "node"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "~/.npm/_cacache",
+        "${npm_config_cache}/_cacache"
+      ],
+      "checked_by_default": true,
+      "guard_process": [
+        "npm"
+      ]
+    },
+    {
+      "id": "dev.cache.pip",
+      "name": "pip download cache",
+      "description": "Packages and wheels pip downloaded or built (~/.cache/pip, or PIP_CACHE_DIR). It fills again when packages are installed, which then downloads them again.",
+      "group": "safe",
+      "tags": [
+        "developer",
+        "python"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/pip",
+        "${PIP_CACHE_DIR}"
+      ],
+      "checked_by_default": true,
+      "guard_process": [
+        "pip",
+        "pip3"
+      ]
+    },
+    {
+      "id": "dev.cache.yarn",
+      "name": "Yarn download cache",
+      "description": "Packages Yarn 1 downloaded (~/.cache/yarn, or YARN_CACHE_FOLDER). It fills again when packages are installed, which then downloads them again.",
+      "group": "safe",
+      "tags": [
+        "developer",
+        "node"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/yarn",
+        "${YARN_CACHE_FOLDER}"
+      ],
+      "checked_by_default": true,
+      "guard_process": [
+        "yarn"
+      ]
+    },
+    {
+      "id": "dev.cache.nuget",
+      "name": "NuGet HTTP cache",
+      "description": "Package lists and packages NuGet downloaded. The packages your projects use stay in ~/.nuget/packages. It fills again when packages are installed, which then downloads them again.",
+      "group": "safe",
+      "tags": [
+        "developer",
+        "dotnet"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_DATA_HOME}/NuGet/http-cache",
+        "${XDG_DATA_HOME}/NuGet/v3-cache",
+        "${NUGET_HTTP_CACHE_PATH}"
+      ],
+      "checked_by_default": true,
+      "guard_process": [
+        "dotnet"
+      ]
+    },
+    {
+      "id": "dev.cache.composer",
+      "name": "Composer download cache",
+      "description": "Packages Composer (PHP) downloaded. It fills again when packages are installed, which then downloads them again.",
+      "group": "safe",
+      "tags": [
+        "developer",
+        "php"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/composer",
+        "~/.composer/cache",
+        "${COMPOSER_CACHE_DIR}"
+      ],
+      "checked_by_default": true,
+      "guard_process": [
+        "composer"
+      ]
+    },
+    {
+      "id": "dev.cache.poetry",
+      "name": "Poetry download cache",
+      "description": "Packages Poetry downloaded. The virtual environments Poetry made for projects are not touched. It fills again when packages are installed, which then downloads them again.",
+      "group": "safe",
+      "tags": [
+        "developer",
+        "python"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/pypoetry/cache",
+        "${XDG_CACHE_HOME}/pypoetry/artifacts"
+      ],
+      "checked_by_default": true,
+      "guard_process": [
+        "poetry"
+      ]
+    },
+    {
+      "id": "dev.cache.corepack",
+      "name": "Corepack package managers",
+      "description": "Copies of pnpm and Yarn that Corepack downloaded for projects. Downloaded again by the next project that asks for them.",
+      "group": "safe",
+      "tags": [
+        "developer",
+        "node"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/node/corepack",
+        "${COREPACK_HOME}"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "dev.cache.node-gyp",
+      "name": "node-gyp headers",
+      "description": "Node.js headers node-gyp downloaded to build native modules. Downloaded again by the next build that needs them.",
+      "group": "safe",
+      "tags": [
+        "developer",
+        "node"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/node-gyp"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "dev.cache.pnpm",
+      "name": "pnpm store: unused packages",
+      "description": "Packages in pnpm's store that no project uses any more, removed by `pnpm store prune`. The store is shared with projects through hard links, so its size counts what projects still use too: what is freed is the unused part.",
+      "group": "safe",
+      "tags": [
+        "developer",
+        "node"
+      ],
+      "action": {
+        "id": "run",
+        "command": [
+          "pnpm",
+          "store",
+          "prune"
+        ],
+        "description": "pnpm removes the packages no project uses"
+      },
+      "paths": [
+        "${XDG_DATA_HOME}/pnpm/store"
+      ],
+      "checked_by_default": true,
+      "guard_process": [
+        "pnpm"
+      ]
+    }
+  ]
+}

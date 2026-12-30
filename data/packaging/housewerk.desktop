@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Housewerk
+GenericName=Disk Cleaner
+Comment=Find what fills your disks and clean what you tick
+Exec=housewerk-gui
+Icon=housewerk
+Terminal=false
+Categories=System;Utility;
+Keywords=disk;cleaner;cache;space;storage;clean;
+StartupNotify=true

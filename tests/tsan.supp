@@ -1,0 +1,18 @@
+# ThreadSanitizer suppressions for the GUI smoke test. Mesa's driver threads live in libraries that are not
+# instrumented, so TSan reports races that are not ours. Syntax: <kind>:<pattern>; called_from_lib hides reports whose
+# stack passes through a library matching the pattern.
+called_from_lib:libgallium*
+called_from_lib:libGLX_mesa*
+called_from_lib:libEGL_mesa*
+race:libgallium*
+# The X11 and GLX libraries take their locks in an order TSan flags as a possible deadlock; they are not ours either.
+deadlock:libX11*
+deadlock:libxcb*
+deadlock:libGLX*
+deadlock:libGLdispatch*
+deadlock:libGLX_mesa*
+deadlock:libgallium*
+# Mesa's own mutexes are created in code TSan did not see, so unlocking them looks like an unlock of an unlocked mutex.
+mutex:libGLX_mesa*
+mutex:libgallium*
+mutex:libEGL_mesa*

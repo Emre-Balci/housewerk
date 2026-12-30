@@ -1,0 +1,392 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": "system.apt.cache",
+      "name": "APT package cache",
+      "description": "Package files APT downloaded to install or upgrade (/var/cache/apt/archives), removed by `apt-get clean`. Installed programs are not affected; an upgrade downloads what it needs again.",
+      "group": "system",
+      "scope": "system",
+      "tags": [
+        "system",
+        "packages-cache",
+        "debian"
+      ],
+      "action": {
+        "id": "run",
+        "command": [
+          "apt-get",
+          "clean"
+        ],
+        "description": "APT removes its downloaded package files"
+      },
+      "paths": [
+        "/var/cache/apt/archives/*.deb",
+        "/var/cache/apt/archives/partial/*",
+        "/var/cache/apt/*.bin"
+      ],
+      "checked_by_default": true,
+      "guard_process": [
+        "apt",
+        "apt-get",
+        "dpkg",
+        "unattended-upgr",
+        "aptitude",
+        "synaptic",
+        "packagekitd"
+      ]
+    },
+    {
+      "id": "system.dnf.cache",
+      "name": "DNF package cache",
+      "description": "Packages and repository data DNF downloaded (/var/cache/dnf, /var/cache/libdnf5), removed by `dnf clean all`. The next install or upgrade downloads the repository data again.",
+      "group": "system",
+      "scope": "system",
+      "tags": [
+        "system",
+        "packages-cache",
+        "fedora"
+      ],
+      "action": {
+        "id": "run",
+        "command": [
+          "dnf",
+          "clean",
+          "all"
+        ],
+        "description": "DNF removes its cache"
+      },
+      "paths": [
+        "/var/cache/dnf",
+        "/var/cache/libdnf5"
+      ],
+      "checked_by_default": true,
+      "guard_process": [
+        "dnf",
+        "dnf5",
+        "packagekitd"
+      ]
+    },
+    {
+      "id": "system.yum.cache",
+      "name": "YUM package cache",
+      "description": "Packages and repository data YUM downloaded (/var/cache/yum), removed by `yum clean all`.",
+      "group": "system",
+      "scope": "system",
+      "tags": [
+        "system",
+        "packages-cache",
+        "rhel"
+      ],
+      "action": {
+        "id": "run",
+        "command": [
+          "yum",
+          "clean",
+          "all"
+        ],
+        "description": "YUM removes its cache"
+      },
+      "paths": [
+        "/var/cache/yum"
+      ],
+      "checked_by_default": true,
+      "guard_process": [
+        "yum",
+        "packagekitd"
+      ]
+    },
+    {
+      "id": "system.pacman.cache",
+      "name": "pacman package cache",
+      "description": "Package files pacman downloaded (/var/cache/pacman/pkg). `pacman -Sc` removes those of packages that are no longer installed, and keeps the installed versions so they can be reinstalled: the size shown is the whole cache, more than what is freed.",
+      "group": "system",
+      "scope": "system",
+      "tags": [
+        "system",
+        "packages-cache",
+        "arch"
+      ],
+      "action": {
+        "id": "run",
+        "command": [
+          "pacman",
+          "-Sc",
+          "--noconfirm"
+        ],
+        "description": "pacman removes cached packages that are not installed"
+      },
+      "paths": [
+        "/var/cache/pacman/pkg"
+      ],
+      "checked_by_default": true,
+      "guard_process": [
+        "pacman",
+        "packagekitd"
+      ]
+    },
+    {
+      "id": "system.zypper.cache",
+      "name": "Zypper package cache",
+      "description": "Packages and repository data Zypper downloaded (/var/cache/zypp), removed by `zypper clean --all`.",
+      "group": "system",
+      "scope": "system",
+      "tags": [
+        "system",
+        "packages-cache",
+        "suse"
+      ],
+      "action": {
+        "id": "run",
+        "command": [
+          "zypper",
+          "clean",
+          "--all"
+        ],
+        "description": "Zypper removes its cache"
+      },
+      "paths": [
+        "/var/cache/zypp"
+      ],
+      "checked_by_default": true,
+      "guard_process": [
+        "zypper",
+        "packagekitd"
+      ]
+    },
+    {
+      "id": "system.apk.cache",
+      "name": "apk package cache",
+      "description": "Package files apk keeps (/var/cache/apk), removed by `apk cache clean`.",
+      "group": "system",
+      "scope": "system",
+      "tags": [
+        "system",
+        "packages-cache",
+        "alpine"
+      ],
+      "action": {
+        "id": "run",
+        "command": [
+          "apk",
+          "cache",
+          "clean"
+        ],
+        "description": "apk removes its cached packages"
+      },
+      "paths": [
+        "/var/cache/apk"
+      ],
+      "checked_by_default": true,
+      "guard_process": [
+        "apk"
+      ]
+    },
+    {
+      "id": "system.journal",
+      "name": "System journal older than two weeks",
+      "description": "Log entries of systemd's journal older than two weeks, removed by `journalctl --vacuum-time=2weeks`; newer entries stay. The size shown is the whole journal, so less is freed.",
+      "group": "system",
+      "scope": "system",
+      "tags": [
+        "system",
+        "logs"
+      ],
+      "action": {
+        "id": "run",
+        "command": [
+          "journalctl",
+          "--vacuum-time=2weeks"
+        ],
+        "description": "journalctl removes journal files older than two weeks"
+      },
+      "paths": [
+        "/var/log/journal"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "system.logs.rotated",
+      "name": "Rotated system logs",
+      "description": "Older log files that log rotation already set aside in /var/log (*.gz, *.1, *.old). The current logs are kept.",
+      "group": "system",
+      "scope": "system",
+      "tags": [
+        "system",
+        "logs"
+      ],
+      "action": {
+        "id": "delete"
+      },
+      "paths": [
+        "/var/log/*.gz",
+        "/var/log/*.[0-9]",
+        "/var/log/*.old",
+        "/var/log/*/*.gz",
+        "/var/log/*/*.[0-9]",
+        "/var/log/*/*.old"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "system.crash.reports",
+      "name": "Crash reports",
+      "description": "Reports of programs that crashed (/var/crash), kept to send to developers. Removed reports cannot be sent any more.",
+      "group": "system",
+      "scope": "system",
+      "tags": [
+        "system",
+        "crash"
+      ],
+      "action": {
+        "id": "delete-contents"
+      },
+      "paths": [
+        "/var/crash"
+      ],
+      "checked_by_default": true,
+      "guard_process": [
+        "whoopsie",
+        "apport"
+      ]
+    },
+    {
+      "id": "system.crash.coredumps",
+      "name": "Core dumps",
+      "description": "Memory dumps of crashed programs that systemd kept (/var/lib/systemd/coredump), useful only to debug those crashes.",
+      "group": "system",
+      "scope": "system",
+      "tags": [
+        "system",
+        "crash"
+      ],
+      "action": {
+        "id": "delete-contents"
+      },
+      "paths": [
+        "/var/lib/systemd/coredump"
+      ],
+      "checked_by_default": true,
+      "guard_process": [
+        "systemd-coredum"
+      ]
+    },
+    {
+      "id": "system.snapd.cache",
+      "name": "snapd download cache",
+      "description": "Copies of snap packages snapd kept after downloading them (/var/lib/snapd/cache). They are hard links to the installed snaps, so removing them frees only what no installed snap shares.",
+      "group": "system",
+      "scope": "system",
+      "tags": [
+        "system",
+        "snap"
+      ],
+      "action": {
+        "id": "delete-contents"
+      },
+      "paths": [
+        "/var/lib/snapd/cache"
+      ],
+      "checked_by_default": true,
+      "guard_process": [
+        "snapd"
+      ]
+    },
+    {
+      "id": "system.tmp.old",
+      "name": "Old temporary files",
+      "description": "Files and folders in /tmp that nothing changed for 10 days, of every user. Sockets, the private folders of running services and lock files are left alone, and so is anything inside a folder that is still used.",
+      "group": "system",
+      "scope": "system",
+      "tags": [
+        "system",
+        "tmp"
+      ],
+      "action": {
+        "id": "delete",
+        "skip": [
+          "systemd-private-*",
+          "snap-private-tmp",
+          "tmux-*",
+          "ssh-*",
+          "pulse-*",
+          "dbus-*",
+          "krb5cc*",
+          "lost+found",
+          "*.lock",
+          "*.pid"
+        ],
+        "keep-special": "true"
+      },
+      "paths": [
+        "/tmp/*"
+      ],
+      "min_age_days": 10,
+      "checked_by_default": true
+    },
+    {
+      "id": "system.var-tmp.old",
+      "name": "Old temporary files kept across restarts",
+      "description": "Files and folders in /var/tmp that nothing changed for 30 days, of every user. Programs keep files there that should survive a restart, so the age limit is longer than for /tmp. Sockets, services' private folders and lock files are left alone.",
+      "group": "system",
+      "scope": "system",
+      "tags": [
+        "system",
+        "tmp"
+      ],
+      "action": {
+        "id": "delete",
+        "skip": [
+          "systemd-private-*",
+          "snap-private-tmp",
+          "tmux-*",
+          "ssh-*",
+          "pulse-*",
+          "dbus-*",
+          "krb5cc*",
+          "lost+found",
+          "*.lock",
+          "*.pid"
+        ],
+        "keep-special": "true"
+      },
+      "paths": [
+        "/var/tmp/*"
+      ],
+      "min_age_days": 30,
+      "checked_by_default": true
+    },
+    {
+      "id": "system.flatpak.unused",
+      "name": "Unused Flatpak runtimes",
+      "description": "Runtimes and extensions no installed Flatpak app uses any more, removed by `flatpak uninstall --unused`. The size shown is all system runtimes, more than what is freed.",
+      "group": "system",
+      "scope": "system",
+      "tags": [
+        "system",
+        "flatpak"
+      ],
+      "action": {
+        "id": "run",
+        "command": [
+          "flatpak",
+          "uninstall",
+          "--unused",
+          "--assumeyes",
+          "--noninteractive",
+          "--system"
+        ],
+        "description": "Flatpak removes unused runtimes",
+        "interruptible": "false",
+        "timeout": "3600"
+      },
+      "paths": [
+        "/var/lib/flatpak/runtime"
+      ],
+      "guard_process": [
+        "flatpak"
+      ],
+      "checked_by_default": false
+    }
+  ]
+}

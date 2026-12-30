@@ -1,0 +1,323 @@
+# Builds and tests the presets of CMakePresets.json on hosted runners and in old-distribution containers, which
+# are the baselines of "Supported systems" in AGENTS.md.
+# The direct submodules are checked out, and of those inside them only the stb of letterwerk.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu:
+    name: Ubuntu 24.04 ${{ matrix.preset }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [gcc-debug, gcc-release, clang-release, asan, tsan, tidy, headless, light]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Check out stb for letterwerk
+        run: git -C external/letterwerk submodule update --init external/stb
+      # libcurl makes takt::net build; GLFW and OpenGL are for the GUI; Xvfb gives the GUI smoke test a display.
+      - name: Install tools
+        run: >
+          sudo apt-get update && sudo apt-get install -y
+          ninja-build clang clang-tidy libglfw3-dev libgl-dev xvfb libcurl4-openssl-dev
+      # The sanitizers of older Clang releases cannot map their shadow memory with the kernel's default
+      # address space randomisation (same workaround as taktwerk's CI).
+      - name: Lower address space randomisation for the sanitizers
+        run: sudo sysctl vm.mmap_rnd_bits=28
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }}
+      - name: Build
+        shell: bash
+        run: cmake --build --preset ${{ matrix.preset }} 2>&1 | tee build.log
+      # Under Xvfb the GUI smoke test (housewerk-gui --frames=3) runs instead of exiting 77 (skipped). The
+      # presets without the GUI do not mind the wrapper.
+      - name: Test
+        shell: bash
+        run: xvfb-run -a ctest --preset ${{ matrix.preset }} --output-on-failure 2>&1 | tee test.log
+      - name: Show the errors on the page of the run
+        if: failure()
+        shell: bash
+        run: |
+          cat build.log test.log 2>/dev/null | grep -aE 'error[: ]|warning:|FAILED|\(Failed\)|\*\*\*' | sort -u | head -n 10 | sed 's/^/::error::/'
+      # The runner is a disposable machine, so the tests that need root run here (AGENTS.md: never as root on a
+      # workstation): dropping privileges to another account, reading other users' processes.
+      - name: Test as root
+        if: matrix.preset == 'gcc-debug' || matrix.preset == 'asan'
+        run: sudo --preserve-env=ASAN_OPTIONS,UBSAN_OPTIONS ./build/${{ matrix.preset }}/tests/house_platform_tests --group platform
+
+  # GCC 9 and a CMake from pip (Ubuntu 20.04 ships 3.16, the project needs 3.21).
+  baseline-ubuntu-20_04:
+    name: Baseline Ubuntu 20.04 (GCC 9)
+    runs-on: ubuntu-latest
+    container: ubuntu:20.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      # git first: without it actions/checkout cannot fetch the submodules.
+      - name: Install tools
+        run: |
+          apt-get update
+          apt-get install -y build-essential git ninja-build python3-pip ca-certificates
+          pip3 install cmake
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Check out stb for letterwerk
+        run: git -C external/letterwerk submodule update --init external/stb
+      - name: Versions
+        run: g++ --version && cmake --version && ldd --version | head -1
+      - name: Configure
+        run: cmake --preset headless
+      - name: Build
+        shell: bash
+        run: cmake --build --preset headless 2>&1 | tee build.log
+      - name: Test
+        shell: bash
+        run: ctest --preset headless --output-on-failure 2>&1 | tee test.log
+      - name: Show the errors on the page of the run
+        if: failure()
+        shell: bash
+        run: |
+          cat build.log test.log 2>/dev/null | grep -aE 'error[: ]|warning:|FAILED|\(Failed\)|\*\*\*' | sort -u | head -n 10 | sed 's/^/::error::/'
+
+  # glibc 2.28, the RHEL 8 baseline, with the GCC 12 toolset (the system GCC 8 is too old for some C++17).
+  baseline-almalinux-8:
+    name: Baseline AlmaLinux 8 (glibc 2.28)
+    runs-on: ubuntu-latest
+    container: almalinux:8
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install tools
+        run: |
+          dnf install -y gcc-toolset-12-gcc-c++ git python3-pip binutils file
+          # RHEL 8's Python 3.6 ships a pip too old for current CMake wheels: upgrade it first.
+          pip3 install --upgrade pip
+          pip3 install cmake ninja
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Check out stb for letterwerk
+        run: git -C external/letterwerk submodule update --init external/stb
+      # Every step is a fresh shell, so the toolset is enabled in each step that compiles.
+      - name: Configure
+        run: |
+          source /opt/rh/gcc-toolset-12/enable
+          ldd --version | head -1
+          cmake --preset headless
+      - name: Build
+        run: |
+          source /opt/rh/gcc-toolset-12/enable
+          cmake --build --preset headless 2>&1 | tee build.log
+      - name: Test
+        run: |
+          source /opt/rh/gcc-toolset-12/enable
+          ctest --preset headless --output-on-failure 2>&1 | tee test.log
+      - name: Show the errors on the page of the run
+        if: failure()
+        shell: bash
+        run: |
+          cat build.log test.log 2>/dev/null | grep -aE 'error[: ]|warning:|FAILED|\(Failed\)|\*\*\*' | sort -u | head -n 10 | sed 's/^/::error::/'
+      # Informational: the newest glibc symbol version the binary needs. The 2.28 baseline means it stays <= 2.28.
+      - name: Highest glibc symbol version required
+        run: objdump -T build/headless/housewerk | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1
+
+  # One static binary against musl, for systems too old for the regular build. The CMake passes -static to the
+  # link of housewerk-light only.
+  light-static-musl:
+    name: housewerk-light static (musl)
+    runs-on: ubuntu-latest
+    container: alpine:3.20
+    steps:
+      # git for the submodules, nodejs because the runner's own node does not run on musl.
+      - name: Install tools
+        run: |
+          apk add --no-cache build-base cmake ninja git linux-headers nodejs file
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Check out stb for letterwerk
+        run: git -C external/letterwerk submodule update --init external/stb
+      - name: Configure
+        run: cmake --preset light-static
+      - name: Build
+        run: cmake --build --preset light-static
+      - name: Verify the binary is static
+        run: |
+          bin=build/light-static/housewerk-light
+          file "$bin"
+          file "$bin" | grep -Eq 'statically linked|static-pie linked' || { echo "not statically linked"; exit 1; }
+          # A dynamically linked program names its loader in a PT_INTERP header; a static one has none.
+          if readelf -l "$bin" | grep -q INTERP; then
+            echo "the binary needs a dynamic loader"; readelf -l "$bin"; exit 1
+          fi
+      - name: Run
+        run: build/light-static/housewerk-light version
+      - uses: actions/upload-artifact@v4
+        with:
+          name: housewerk-light-x86_64
+          path: build/light-static/housewerk-light
+          if-no-files-found: error
+
+  # housewerk itself (the command line and the terminal UI) as one static binary against musl, without the window and
+  # the update check: one file that runs on any Linux 4.18+ whatever its libc. The CMake refuses glibc for it and passes
+  # -static to the link of housewerk.
+  static-musl:
+    name: housewerk static (musl)
+    runs-on: ubuntu-latest
+    container: alpine:3.20
+    steps:
+      - name: Install tools
+        run: |
+          apk add --no-cache build-base cmake ninja git linux-headers nodejs file
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Check out stb for letterwerk
+        run: git -C external/letterwerk submodule update --init external/stb
+      - name: Configure
+        run: cmake --preset static -DHOUSE_BUILD_TESTS=OFF
+      - name: Build
+        run: cmake --build --preset static --target housewerk
+      - name: Verify the binary is static
+        run: |
+          bin=build/static/housewerk
+          file "$bin"
+          file "$bin" | grep -Eq 'statically linked|static-pie linked' || { echo "not statically linked"; exit 1; }
+          if readelf -l "$bin" | grep -q INTERP; then
+            echo "the binary needs a dynamic loader"; readelf -l "$bin"; exit 1
+          fi
+      - name: Run
+        run: |
+          build/static/housewerk version
+          build/static/housewerk explore / --depth=1 --top=3
+          # Without a terminal the TUI lists the commands and exits with 2.
+          set +e; build/static/housewerk tui > /dev/null; code=$?; set -e
+          [ "$code" -eq 2 ] || { echo "tui without a terminal exited with $code, not 2"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: housewerk-static-x86_64
+          path: build/static/housewerk
+          if-no-files-found: error
+
+  # The static housewerk on another libc: CentOS 7's userland (glibc 2.17, older than the regular build's 2.28) under
+  # the runner's own kernel.
+  static-on-centos-7:
+    name: housewerk static on CentOS 7's userland
+    needs: static-musl
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: housewerk-static-x86_64
+      - name: Run on CentOS 7
+        run: |
+          chmod +x housewerk
+          docker run --rm -v "$PWD:/w" centos:7 sh -ec '/w/housewerk version; /w/housewerk explore /usr --depth=1 --top=3'
+
+  # The .deb and .rpm as the release makes them (release.yml, packages): the `housewerk` package carries the static
+  # housewerk of static-musl (HOUSE_PACKAGE_PROGRAM), checked static inside both packages, then installed and run.
+  packages:
+    name: .deb and .rpm with the static housewerk
+    needs: static-musl
+    runs-on: ubuntu-latest
+    container: ubuntu:20.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install tools
+        run: |
+          apt-get update
+          apt-get install -y build-essential git ninja-build python3-pip ca-certificates rpm cpio \
+              libglfw3-dev libgl-dev libcurl4-openssl-dev
+          pip3 install cmake
+          git config --global --add safe.directory '*'
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Check out stb for letterwerk
+        run: git -C external/letterwerk submodule update --init external/stb
+      - uses: actions/download-artifact@v4
+        with:
+          name: housewerk-static-x86_64
+          path: static
+      - name: Configure
+        run: |
+          chmod +x static/housewerk
+          cmake -S . -B build/packages -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+            -DHOUSE_UPDATE_CHECK=OFF -DHOUSE_BUILD_TESTS=OFF -DHOUSE_BUILD_LIGHT=OFF \
+            -DHOUSE_WARNINGS_AS_ERRORS=OFF -DHOUSE_PACKAGE_PROGRAM="$PWD/static/housewerk"
+      - name: Build
+        run: cmake --build build/packages
+      - name: Package
+        run: cd build/packages && cpack
+      - name: Check the packaged housewerk is static, install and run it
+        run: |
+          set -e
+          ls -l build/packages/*.deb build/packages/*.rpm
+          deb="$(ls build/packages/housewerk_*.deb)"
+          rm -rf /tmp/deb && dpkg-deb -x "$deb" /tmp/deb
+          if readelf -l /tmp/deb/usr/bin/housewerk | grep -q INTERP; then echo "$deb: housewerk is dynamic"; exit 1; fi
+          rpm="$(ls build/packages/housewerk-[0-9]*.rpm)"
+          rm -rf /tmp/rpm && mkdir /tmp/rpm && (cd /tmp/rpm && rpm2cpio "$OLDPWD/$rpm" | cpio -idm --quiet)
+          if readelf -l /tmp/rpm/usr/bin/housewerk | grep -q INTERP; then echo "$rpm: housewerk is dynamic"; exit 1; fi
+          apt-get install -y "./$deb"
+          housewerk version
+          housewerk explore /usr --depth=1 --top=3
+
+  # The oldest system we claim to support runs the static binary. No `container:` here: the checkout and
+  # artifact actions cannot run on CentOS 7's glibc 2.17, so Docker is driven from the runner.
+  light-on-centos-7:
+    name: housewerk-light on CentOS 7
+    needs: light-static-musl
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: housewerk-light-x86_64
+      - name: Run on CentOS 7
+        run: |
+          chmod +x housewerk-light
+          docker run --rm -v "$PWD:/w" centos:7 /w/housewerk-light version
+
+  # Cleaning as root, in disposable containers of several distributions (tests/containers/run.sh): a user's files
+  # through the per-user worker, a planted link into /etc, documents and the system left alone. Never run on a
+  # developer's machine: it deletes files as root.
+  containers:
+    name: Containers (${{ matrix.image }})
+    needs: light-static-musl
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [debian:12, ubuntu:24.04, fedora:41, archlinux:latest, opensuse/tumbleweed, almalinux:8, alpine:3.20]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: housewerk-light-x86_64
+      - name: Clean as root in ${{ matrix.image }}
+        run: |
+          chmod +x housewerk-light
+          docker run --rm -v "$PWD:/w" ${{ matrix.image }} sh /w/tests/containers/run.sh /w/housewerk-light

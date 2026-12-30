@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": "hidden.root-home",
+      "name": "Home of root (/root)",
+      "description": "Everything in the home folder of the administrator account, as a whole. Only administrator rights can read it, so a scan as an ordinary user cannot measure it. Shown for information: Housewerk never deletes it.",
+      "group": "reference",
+      "tags": [
+        "hidden",
+        "reference"
+      ],
+      "paths": [
+        "/root"
+      ],
+      "checked_by_default": false,
+      "count_in_total": false
+    },
+    {
+      "id": "hidden.docker-data",
+      "name": "Docker: everything in /var/lib/docker",
+      "description": "All of Docker's data: images, containers, volumes and build cache, as one size. Only administrator rights can read it. Shown for information: it includes volumes, which hold data; the Docker items of the containers group clean only what Docker says is unused.",
+      "group": "reference",
+      "tags": [
+        "hidden",
+        "reference",
+        "containers"
+      ],
+      "paths": [
+        "/var/lib/docker"
+      ],
+      "checked_by_default": false,
+      "count_in_total": false
+    },
+    {
+      "id": "hidden.containers-data",
+      "name": "Podman: everything in /var/lib/containers",
+      "description": "All of root's Podman data: images, containers and volumes, as one size. Only administrator rights can read it. Shown for information: it includes volumes, which hold data.",
+      "group": "reference",
+      "tags": [
+        "hidden",
+        "reference",
+        "containers"
+      ],
+      "paths": [
+        "/var/lib/containers"
+      ],
+      "checked_by_default": false,
+      "count_in_total": false
+    },
+    {
+      "id": "reference.swap",
+      "name": "Swap files",
+      "description": "Files the system uses as swap space (/swapfile, /swap.img): memory that did not fit in RAM is written there. Deleting one while it is in use is not possible, and the system needs it. Shown for information only.",
+      "group": "reference",
+      "tags": [
+        "reference",
+        "system"
+      ],
+      "paths": [
+        "/swapfile",
+        "/swap.img"
+      ],
+      "checked_by_default": false,
+      "count_in_total": false
+    },
+    {
+      "id": "reference.docker-volumes",
+      "name": "Docker volumes",
+      "description": "Data that Docker containers keep in volumes (/var/lib/docker/volumes): databases, uploads, settings. Housewerk never removes volumes, because they hold data that cannot be made again. Shown for information; to remove one, use `docker volume rm` after checking what uses it. Only administrator rights can read it.",
+      "group": "reference",
+      "tags": [
+        "reference",
+        "containers"
+      ],
+      "paths": [
+        "/var/lib/docker/volumes"
+      ],
+      "checked_by_default": false,
+      "count_in_total": false
+    },
+    {
+      "id": "reference.vm-images",
+      "name": "Virtual machine disk images (libvirt)",
+      "description": "Disks of virtual machines managed by libvirt (/var/lib/libvirt/images). Each is a whole computer's disk; deleting one destroys that machine. Shown for information only. Only administrator rights can read it.",
+      "group": "reference",
+      "tags": [
+        "reference",
+        "virtualization"
+      ],
+      "paths": [
+        "/var/lib/libvirt/images"
+      ],
+      "checked_by_default": false,
+      "count_in_total": false
+    },
+    {
+      "id": "reference.vm-images-user",
+      "name": "Virtual machine disk images (your libvirt)",
+      "description": "Disks of virtual machines that libvirt keeps in your own account (~/.local/share/libvirt/images). Each is a whole computer's disk; deleting one destroys that machine. Shown for information only.",
+      "group": "reference",
+      "tags": [
+        "reference",
+        "virtualization"
+      ],
+      "scope": "user",
+      "paths": [
+        "${XDG_DATA_HOME}/libvirt/images"
+      ],
+      "checked_by_default": false,
+      "count_in_total": false
+    },
+    {
+      "id": "reference.databases",
+      "name": "Databases (MySQL, MariaDB, PostgreSQL)",
+      "description": "The data of database servers (/var/lib/mysql, /var/lib/postgresql). Deleting files there destroys the databases. Shown for information only. Only administrator rights can read it.",
+      "group": "reference",
+      "tags": [
+        "reference",
+        "databases"
+      ],
+      "paths": [
+        "/var/lib/mysql",
+        "/var/lib/postgresql"
+      ],
+      "checked_by_default": false,
+      "count_in_total": false
+    },
+    {
+      "id": "reference.snaps",
+      "name": "Installed snaps",
+      "description": "The programs installed as snaps (/var/lib/snapd/snaps): one compressed image per installed revision. They are removed with `snap remove`, not by deleting files; old disabled revisions are handled in the packages group.",
+      "group": "reference",
+      "tags": [
+        "reference",
+        "packages"
+      ],
+      "paths": [
+        "/var/lib/snapd/snaps"
+      ],
+      "checked_by_default": false,
+      "count_in_total": false
+    },
+    {
+      "id": "reference.flatpak",
+      "name": "Flatpak installs",
+      "description": "The programs and runtimes installed system-wide as Flatpaks (/var/lib/flatpak). They are removed with `flatpak uninstall`, not by deleting files.",
+      "group": "reference",
+      "tags": [
+        "reference",
+        "packages"
+      ],
+      "paths": [
+        "/var/lib/flatpak"
+      ],
+      "checked_by_default": false,
+      "count_in_total": false
+    },
+    {
+      "id": "reference.flatpak-user",
+      "name": "Flatpak installs (yours)",
+      "description": "The programs and runtimes you installed as Flatpaks for your own account (~/.local/share/flatpak). They are removed with `flatpak uninstall --user`, not by deleting files.",
+      "group": "reference",
+      "tags": [
+        "reference",
+        "packages"
+      ],
+      "scope": "user",
+      "paths": [
+        "${XDG_DATA_HOME}/flatpak"
+      ],
+      "checked_by_default": false,
+      "count_in_total": false
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+# Settings of housewerk for the merge gate. What is not here comes from hemmwerk/defaults/gate.toml, which also explains
+# every setting.
+
+[code]
+product = ["src/core", "src/platform", "external/taktwerk/include"]   # the engine that deletes; the rest has CI only
+exempt = ["external", "build/generated", "build/external"]            # taktwerk, the generated version.hpp
+
+[planted]
+source = "src/core/format.cpp"
+
+[builds.variables]
+HOUSE_HEMMWERK = "ON"
+HOUSE_BUILD_TUI = "OFF"
+HOUSE_UPDATE_CHECK = "OFF"
+
+# What other programs and users write: settings, custom items, /proc, mount tables, paths.
+[[fuzz.target]]
+name = "jsonc"
+files = ["src/core/store/jsonc.cpp", "src/core/store/jsonc.hpp", "fuzz/fuzz_jsonc.cpp"]
+
+[[fuzz.target]]
+name = "stores"
+files = [
+    "src/core/store/settings.cpp", "src/core/store/history.cpp", "src/core/store/servers.cpp",
+    "src/core/catalog/item_json.cpp", "src/core/json_text.cpp", "fuzz/fuzz_stores.cpp",
+]
+
+[[fuzz.target]]
+name = "proc"
+files = [
+    "src/platform/proc.cpp", "src/platform/mounts.cpp", "src/platform/net_files.cpp", "src/platform/kernel_files.cpp",
+    "fuzz/fuzz_proc.cpp",
+]
+
+[[fuzz.target]]
+name = "paths"
+files = ["src/platform/paths.cpp", "src/core/guards/path_match.cpp", "fuzz/fuzz_paths.cpp"]
+
+[off]
+realtime = "a program for people has no real-time thread: the heap, files and waiting are allowed (AGENTS.md)"
+stack = "the threads are std::thread, whose stack is that of the system"
+config = "settings are files of the user, not of the product"
+mutation = "each test program covers a group of source files, not one"
+simulation = "there is nothing to simulate"

@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": "personal.trash",
+      "name": "Trash",
+      "description": "Files you moved to the trash, in your home and on the other disks. Emptying the trash deletes them for good: they cannot be restored afterwards.",
+      "group": "personal",
+      "tags": [
+        "desktop"
+      ],
+      "action": "trash-empty",
+      "probe": "trash",
+      "checked_by_default": false
+    },
+    {
+      "id": "personal.downloads.installers",
+      "name": "Installers and disk images in Downloads",
+      "description": "Installer packages and disk images in your Downloads folder that are older than 7 days: .deb, .rpm, .AppImage, .iso, .run and .img files. They are deleted for good, not moved to the trash. Programs already installed from them keep working, but to install again or to use a disk image you must download the file again; check the list first, an image may be the only copy you have.",
+      "group": "personal",
+      "tags": [
+        "downloads"
+      ],
+      "action": "delete",
+      "paths": [
+        "${XDG_DOWNLOAD_DIR}/*.deb",
+        "${XDG_DOWNLOAD_DIR}/*.rpm",
+        "${XDG_DOWNLOAD_DIR}/*.AppImage",
+        "${XDG_DOWNLOAD_DIR}/*.iso",
+        "${XDG_DOWNLOAD_DIR}/*.run",
+        "${XDG_DOWNLOAD_DIR}/*.img",
+        "~/Downloads/*.deb",
+        "~/Downloads/*.rpm",
+        "~/Downloads/*.AppImage",
+        "~/Downloads/*.iso",
+        "~/Downloads/*.run",
+        "~/Downloads/*.img"
+      ],
+      "min_age_days": 7,
+      "checked_by_default": false
+    },
+    {
+      "id": "personal.spotify.cache",
+      "name": "Spotify cache",
+      "description": "Songs and pictures Spotify keeps on disk to play and show them faster (its Data folder, in the native, snap and Flatpak versions). Songs you saved for offline listening are in another folder and are kept. Spotify downloads again what it needs as you listen, using some data; close Spotify first.",
+      "group": "personal",
+      "tags": [
+        "media"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/spotify/Data",
+        "~/snap/spotify/*/.cache/spotify/Data",
+        "~/.var/app/com.spotify.Client/cache/spotify/Data"
+      ],
+      "guard_process": [
+        "spotify"
+      ],
+      "checked_by_default": false
+    },
+    {
+      "id": "personal.telegram.cache",
+      "name": "Telegram Desktop cache",
+      "description": "Pictures, videos and files Telegram Desktop downloaded to show your chats (the user_data folder of its tdata, in the native, snap and Flatpak versions). Your messages stay on Telegram's servers and your login is kept, but the media is downloaded again when you open a chat, using some data; media that is no longer on the servers cannot be downloaded again. Close Telegram first.",
+      "group": "personal",
+      "tags": [
+        "messaging"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "~/.local/share/TelegramDesktop/tdata/user_data",
+        "~/snap/telegram-desktop/*/.local/share/TelegramDesktop/tdata/user_data",
+        "~/.var/app/org.telegram.desktop/data/TelegramDesktop/tdata/user_data"
+      ],
+      "guard_process": [
+        "Telegram",
+        "telegram-deskto"
+      ],
+      "checked_by_default": false
+    },
+    {
+      "id": "personal.ai.huggingface",
+      "name": "AI models: Hugging Face hub",
+      "description": "Models and datasets that Python programs downloaded from Hugging Face (the hub folder of $HF_HOME, $HF_HUB_CACHE or ~/.cache/huggingface). They can be many gigabytes each. Programs that need a model download it again, which takes time and data, and a model removed from Hugging Face cannot be downloaded again at all.",
+      "group": "personal",
+      "tags": [
+        "ai",
+        "models"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${HF_HUB_CACHE}",
+        "${HF_HOME}/hub",
+        "${XDG_CACHE_HOME}/huggingface/hub"
+      ],
+      "checked_by_default": false
+    },
+    {
+      "id": "personal.ai.pytorch",
+      "name": "AI models: PyTorch hub",
+      "description": "Models and weights that PyTorch downloaded (the hub folder of $TORCH_HOME or ~/.cache/torch). They are downloaded again by the programs that need them, which takes time and data; a model no longer published cannot be downloaded again.",
+      "group": "personal",
+      "tags": [
+        "ai",
+        "models"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${TORCH_HOME}/hub",
+        "${XDG_CACHE_HOME}/torch/hub"
+      ],
+      "checked_by_default": false
+    },
+    {
+      "id": "personal.ai.ollama",
+      "name": "AI models: Ollama",
+      "description": "Language models you pulled with Ollama (~/.ollama/models): often several gigabytes each. Each must be pulled again with `ollama pull`, which downloads it in full; models you made yourself from a Modelfile are lost for good. A system-wide Ollama service keeps its models elsewhere, not listed here. Stop Ollama first.",
+      "group": "personal",
+      "tags": [
+        "ai",
+        "models"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "~/.ollama/models"
+      ],
+      "guard_process": [
+        "ollama"
+      ],
+      "checked_by_default": false
+    },
+    {
+      "id": "personal.ai.lmstudio",
+      "name": "AI models: LM Studio",
+      "description": "Models you downloaded with LM Studio (~/.lmstudio/models and ~/.cache/lm-studio/models): often several gigabytes each. They must be downloaded again from LM Studio, which takes time and data; models you copied there by hand are lost if you have no other copy. Close LM Studio first.",
+      "group": "personal",
+      "tags": [
+        "ai",
+        "models"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "~/.lmstudio/models",
+        "~/.cache/lm-studio/models"
+      ],
+      "guard_process": [
+        "lm-studio"
+      ],
+      "checked_by_default": false
+    },
+    {
+      "id": "personal.ai.gpt4all",
+      "name": "AI models: GPT4All",
+      "description": "Models GPT4All downloaded (the nomic.ai/GPT4All folder in your data folder): often several gigabytes each. The folder also keeps your chat history and LocalDocs index. Models must be downloaded again from GPT4All, which takes time and data; chats are lost for good. Close GPT4All first.",
+      "group": "personal",
+      "tags": [
+        "ai",
+        "models"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_DATA_HOME}/nomic.ai/GPT4All"
+      ],
+      "guard_process": [
+        "chat",
+        "gpt4all"
+      ],
+      "checked_by_default": false
+    }
+  ]
+}

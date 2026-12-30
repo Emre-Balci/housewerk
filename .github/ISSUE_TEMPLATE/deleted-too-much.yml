@@ -1,0 +1,60 @@
+name: Deleted too much
+description: Housewerk removed something it should not have (high priority)
+title: "[Deleted too much] "
+labels: [bug, data-loss, priority-high]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is the most serious kind of bug and gets looked at first. Stop cleaning until it is understood, and do not
+        write new files to the file system if you want to try to recover the data.
+  - type: input
+    id: item
+    attributes:
+      label: Which item
+      description: The exact name of the item as shown in the list (or the custom item's name).
+    validations:
+      required: true
+  - type: textarea
+    id: lost
+    attributes:
+      label: What was lost
+      description: Which files or folders, where they were, and how important they were. Were they in the trash?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Session log lines
+      description: Paste the lines of that session from the log (the plan and the clean). Remove anything private.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Housewerk version
+      description: The output of `housewerk version`.
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution, version and kernel
+      description: For example "Ubuntu 22.04, 5.15.0-91-generic" (`uname -r`).
+    validations:
+      required: true
+  - type: dropdown
+    id: root
+    attributes:
+      label: Run as root or with sudo?
+      options: ["No", "Yes"]
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How was it started
+      options: ["Clean in the window", "Command line", "Scheduled clean", "Other"]
+    validations:
+      required: true

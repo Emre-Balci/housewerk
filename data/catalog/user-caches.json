@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": "user.cache.thumbnails",
+      "name": "Thumbnails",
+      "description": "Small pictures of files and folders that file managers and image viewers show. They are made again when a folder is opened, which takes a moment the first time.",
+      "group": "safe",
+      "tags": [
+        "desktop"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/thumbnails"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "user.cache.thumbnails-legacy",
+      "name": "Thumbnails (old location)",
+      "description": "Thumbnails kept by older desktops in ~/.thumbnails. Current desktops use ~/.cache/thumbnails, so this folder is usually left over. Removed as a whole.",
+      "group": "safe",
+      "tags": [
+        "desktop"
+      ],
+      "action": "delete",
+      "paths": [
+        "~/.thumbnails"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "user.cache.fontconfig",
+      "name": "Font cache",
+      "description": "The list of installed fonts that programs read at start. Made again by the next program that starts, which may then start a little slower once.",
+      "group": "safe",
+      "tags": [
+        "desktop"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/fontconfig"
+      ],
+      "checked_by_default": false
+    },
+    {
+      "id": "user.cache.mesa-shaders",
+      "name": "Graphics shader cache (Mesa)",
+      "description": "Compiled shaders of the open-source graphics drivers. Built again while games and 3D programs run, so they may stutter for a while after cleaning.",
+      "group": "safe",
+      "tags": [
+        "graphics",
+        "games"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/mesa_shader_cache",
+        "${XDG_CACHE_HOME}/mesa_shader_cache_db"
+      ],
+      "checked_by_default": false
+    },
+    {
+      "id": "user.cache.nvidia-shaders",
+      "name": "Graphics shader cache (NVIDIA)",
+      "description": "Compiled shaders of the NVIDIA driver. Built again while games and 3D programs run, so they may stutter for a while after cleaning.",
+      "group": "safe",
+      "tags": [
+        "graphics",
+        "games"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/nvidia/GLCache",
+        "~/.nv/GLCache"
+      ],
+      "checked_by_default": false
+    },
+    {
+      "id": "user.cache.gstreamer",
+      "name": "GStreamer plugin registry",
+      "description": "The list of media plugins that GStreamer programs (video players, GNOME apps) found. Made again the next time such a program starts.",
+      "group": "safe",
+      "tags": [
+        "desktop",
+        "media"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/gstreamer-1.0"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "user.cache.flatpak-apps",
+      "name": "Flatpak apps' caches",
+      "description": "What apps installed with Flatpak keep in their own cache folders (~/.var/app/*/cache). Each app makes its cache again as it runs; close the apps first.",
+      "group": "safe",
+      "tags": [
+        "flatpak"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "~/.var/app/*/cache"
+      ],
+      "checked_by_default": false
+    },
+    {
+      "id": "user.cache.tracker",
+      "name": "GNOME file search index",
+      "description": "The index GNOME's search (Tracker) keeps of your files. It is built again in the background, which takes processor time and disk activity for a while, and search finds less until it is done.",
+      "group": "safe",
+      "tags": [
+        "desktop",
+        "gnome"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/tracker3"
+      ],
+      "checked_by_default": false
+    },
+    {
+      "id": "user.tmp.old",
+      "name": "Your old temporary files",
+      "description": "Your own files and folders in /tmp that nothing changed for 10 days. Other users' files, sockets, services' private folders and lock files are left alone.",
+      "group": "safe",
+      "tags": [
+        "tmp"
+      ],
+      "action": {
+        "id": "delete",
+        "skip": [
+          "systemd-private-*",
+          "snap-private-tmp",
+          "tmux-*",
+          "ssh-*",
+          "pulse-*",
+          "dbus-*",
+          "krb5cc*",
+          "lost+found",
+          "*.lock",
+          "*.pid"
+        ],
+        "keep-special": "true",
+        "owner-only": "true"
+      },
+      "paths": [
+        "/tmp/*"
+      ],
+      "min_age_days": 10,
+      "checked_by_default": true
+    },
+    {
+      "id": "user.var-tmp.old",
+      "name": "Your old temporary files kept across restarts",
+      "description": "Your own files and folders in /var/tmp that nothing changed for 30 days. Programs keep files there that should survive a restart. Other users' files, sockets, services' private folders and lock files are left alone.",
+      "group": "safe",
+      "tags": [
+        "tmp"
+      ],
+      "action": {
+        "id": "delete",
+        "skip": [
+          "systemd-private-*",
+          "snap-private-tmp",
+          "tmux-*",
+          "ssh-*",
+          "pulse-*",
+          "dbus-*",
+          "krb5cc*",
+          "lost+found",
+          "*.lock",
+          "*.pid"
+        ],
+        "keep-special": "true",
+        "owner-only": "true"
+      },
+      "paths": [
+        "/var/tmp/*"
+      ],
+      "min_age_days": 30,
+      "checked_by_default": true
+    }
+  ]
+}

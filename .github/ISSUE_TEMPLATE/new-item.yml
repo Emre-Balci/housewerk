@@ -1,0 +1,47 @@
+name: New item
+description: Suggest a cache or leftover that Housewerk should find
+labels: [catalog]
+body:
+  - type: input
+    id: app
+    attributes:
+      label: Which app or tool
+    validations:
+      required: true
+  - type: textarea
+    id: location
+    attributes:
+      label: Location
+      description: The folder or file paths (with `~` or `$XDG_CACHE_HOME` and similar variables where possible).
+    validations:
+      required: true
+  - type: dropdown
+    id: sure
+    attributes:
+      label: How sure are you that it is safe to delete
+      options:
+        - Certain (the app documents it or rebuilds it silently)
+        - Fairly sure (I did it myself without problems)
+        - Not sure (please check)
+    validations:
+      required: true
+  - type: textarea
+    id: after
+    attributes:
+      label: What happens to the app afterwards
+      description: Rebuilt on the next start, downloaded again, logs you out, loses settings...
+  - type: input
+    id: size
+    attributes:
+      label: Size seen
+      placeholder: "for example 4.2 GB on my machine"
+  - type: input
+    id: running
+    attributes:
+      label: Must the app be closed first
+      placeholder: "yes, foo / no"
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution and how the app was installed
+      placeholder: "Fedora 40, Flatpak"

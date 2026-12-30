@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 200" role="img" aria-label="A broom sweeps old blocks off a disk usage bar and leaves free space behind">
+  <rect width="560" height="200" rx="12" fill="#14202b"/>
+  <text x="30" y="38" fill="#8fa9bd" font-family="monospace" font-size="14">/home   before: 96 %   after: 49 %</text>
+  <rect x="30" y="130" width="500" height="34" rx="6" fill="#1f3140" stroke="#3b5568"/>
+  <g fill="#4aa3df">
+    <rect x="36" y="136" width="44" height="22" rx="3"/><rect x="84" y="136" width="44" height="22" rx="3"/>
+    <rect x="132" y="136" width="44" height="22" rx="3"/><rect x="180" y="136" width="44" height="22" rx="3"/>
+    <rect x="228" y="136" width="44" height="22" rx="3"/>
+  </g>
+  <g fill="#e0a03a">
+    <rect x="392" y="134" width="20" height="20" rx="3" transform="rotate(12 402 144)"/>
+    <rect x="422" y="112" width="18" height="18" rx="3" transform="rotate(-18 431 121)"/>
+    <rect x="448" y="134" width="20" height="20" rx="3" transform="rotate(24 458 144)"/>
+    <rect x="474" y="100" width="16" height="16" rx="3" transform="rotate(40 482 108)"/>
+    <rect x="496" y="128" width="16" height="16" rx="3" transform="rotate(-30 504 136)"/>
+  </g>
+  <g transform="rotate(-24 350 150)">
+    <rect x="345" y="20" width="9" height="88" rx="4" fill="#b98a5a"/>
+    <rect x="330" y="104" width="39" height="12" rx="3" fill="#c9503c"/>
+    <path d="M330 116h39l9 42h-57z" fill="#e8cf8a"/>
+    <path d="M338 118l-6 38M346 118l-2 38M354 118l2 38M362 118l6 38" stroke="#b99a4f" stroke-width="2"/>
+  </g>
+  <text x="290" y="186" fill="#6f8798" font-family="monospace" font-size="12">free</text>
+</svg>

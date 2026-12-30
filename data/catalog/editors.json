@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": "editor.vscode-server.old-builds",
+      "name": "VS Code Server: old builds",
+      "description": "Earlier builds of the server that VS Code installs on this machine for remote connections (~/.vscode-server). The newest build is kept; a client of an older version connecting again downloads its build again.",
+      "group": "safe",
+      "tags": [
+        "editor",
+        "remote"
+      ],
+      "action": "delete",
+      "paths": [
+        "~/.vscode-server/bin/*",
+        "~/.vscode-server/cli/servers/Stable-*"
+      ],
+      "keep_newest": 1,
+      "checked_by_default": true
+    },
+    {
+      "id": "editor.vscode.cpptools-cache",
+      "name": "VS Code C/C++ IntelliSense cache",
+      "description": "Precompiled headers the C/C++ extension keeps for IntelliSense (~/.cache/vscode-cpptools). Built again for each project that is opened, which takes a moment and processor time.",
+      "group": "safe",
+      "tags": [
+        "editor",
+        "cpp"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CACHE_HOME}/vscode-cpptools"
+      ],
+      "guard_process": [
+        "code",
+        "cpptools"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "editor.vscode.cpptools-cache-limit",
+      "name": "Limit the VS Code C/C++ IntelliSense cache",
+      "description": "Sets C_Cpp.intelliSenseCacheSize to 1024 MB in the settings of VS Code, VSCodium and Cursor where it is not set (the default is 5120 MB) or larger, so the cache emptied by the item above does not grow back to that. A smaller limit you set yourself is kept. Only that setting changes; the rest of each settings file stays as it is. Close the editor first.",
+      "group": "safe",
+      "tags": [
+        "editor",
+        "cpp"
+      ],
+      "action": {
+        "id": "config-edit",
+        "files": [
+          "${XDG_CONFIG_HOME}/Code/User/settings.json",
+          "${XDG_CONFIG_HOME}/VSCodium/User/settings.json",
+          "${XDG_CONFIG_HOME}/Cursor/User/settings.json"
+        ],
+        "key": "C_Cpp.intelliSenseCacheSize",
+        "value": "1024",
+        "when": "missing-or-greater"
+      },
+      "paths": [
+        "${XDG_CACHE_HOME}/vscode-cpptools"
+      ],
+      "count_in_total": false,
+      "guard_process": [
+        "code",
+        "codium",
+        "cursor"
+      ],
+      "checked_by_default": false
+    }
+  ]
+}

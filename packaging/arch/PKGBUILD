@@ -1,0 +1,44 @@
+# Maintainer: Emre BALCI <30375986+Emre-Balci@users.noreply.github.com>
+#
+# AUR recipe: builds Housewerk from the release tarball, as two packages (housewerk, housewerk-gui).
+# Before publishing, replace the checksum with the release's SHA256 (`updpkgsums`). The distribution
+# build has the update check compiled out: pacman updates Housewerk.
+pkgbase=housewerk
+pkgname=(housewerk housewerk-gui)
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Finds what fills a Linux machine'\''s disks and cleans what you tick'
+arch=(x86_64 aarch64)
+url='https://github.com/Emre-Balci/housewerk'
+license=(MIT)
+makedepends=(cmake gcc glfw mesa)
+source=("$pkgbase-$pkgver.tar.gz::$url/releases/download/v$pkgver/$pkgbase-$pkgver.tar.gz")
+sha256sums=('SKIP') # replace with the release's SHA256 before publishing
+
+build() {
+    # The release tarball carries taktwerk and Dear ImGui under external/ (it is not a git checkout).
+    cmake -S "$pkgbase-$pkgver" -B build \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DHOUSE_UPDATE_CHECK=OFF \
+        -DHOUSE_BUILD_GUI=ON \
+        -DHOUSE_BUILD_LIGHT=OFF \
+        -DHOUSE_BUILD_TESTS=OFF \
+        -Wno-dev
+    cmake --build build
+}
+
+package_housewerk() {
+    pkgdesc+=' (command line)'
+    depends=(glibc gcc-libs)
+    optdepends=('polkit: run the engine as administrator from the window')
+    DESTDIR="$pkgdir" cmake --install build --component cli
+    install -Dm644 "$pkgbase-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+
+package_housewerk-gui() {
+    pkgdesc+=' (window)'
+    depends=("housewerk=$pkgver" glfw-x11 libglvnd)
+    DESTDIR="$pkgdir" cmake --install build --component gui
+    install -Dm644 "$pkgbase-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -1,0 +1,215 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": "app.vscode.cache",
+      "name": "Visual Studio Code cache",
+      "description": "What Visual Studio Code (an Electron app) keeps to start and draw faster: downloaded pages, compiled scripts, graphics data. It fills again as the app runs; close Visual Studio Code first.",
+      "group": "safe",
+      "tags": [
+        "electron"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CONFIG_HOME}/Code/Cache",
+        "${XDG_CONFIG_HOME}/Code/Code Cache",
+        "${XDG_CONFIG_HOME}/Code/GPUCache",
+        "${XDG_CONFIG_HOME}/Code/Service Worker/CacheStorage",
+        "~/.var/app/com.visualstudio.code/config/Code/Cache"
+      ],
+      "guard_process": [
+        "code"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "app.vscodium.cache",
+      "name": "VSCodium cache",
+      "description": "What VSCodium (an Electron app) keeps to start and draw faster: downloaded pages, compiled scripts, graphics data. It fills again as the app runs; close VSCodium first.",
+      "group": "safe",
+      "tags": [
+        "electron"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CONFIG_HOME}/VSCodium/Cache",
+        "${XDG_CONFIG_HOME}/VSCodium/Code Cache",
+        "${XDG_CONFIG_HOME}/VSCodium/GPUCache",
+        "${XDG_CONFIG_HOME}/VSCodium/Service Worker/CacheStorage",
+        "~/.var/app/com.vscodium.codium/config/VSCodium/Cache"
+      ],
+      "guard_process": [
+        "codium"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "app.cursor.cache",
+      "name": "Cursor cache",
+      "description": "What Cursor (an Electron app) keeps to start and draw faster: downloaded pages, compiled scripts, graphics data. It fills again as the app runs; close Cursor first.",
+      "group": "safe",
+      "tags": [
+        "electron"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CONFIG_HOME}/Cursor/Cache",
+        "${XDG_CONFIG_HOME}/Cursor/Code Cache",
+        "${XDG_CONFIG_HOME}/Cursor/GPUCache",
+        "${XDG_CONFIG_HOME}/Cursor/Service Worker/CacheStorage"
+      ],
+      "guard_process": [
+        "cursor"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "app.slack.cache",
+      "name": "Slack cache",
+      "description": "What Slack (an Electron app) keeps to start and draw faster: downloaded pages, compiled scripts, graphics data. It fills again as the app runs; close Slack first.",
+      "group": "safe",
+      "tags": [
+        "electron"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CONFIG_HOME}/Slack/Cache",
+        "${XDG_CONFIG_HOME}/Slack/Code Cache",
+        "${XDG_CONFIG_HOME}/Slack/GPUCache",
+        "${XDG_CONFIG_HOME}/Slack/Service Worker/CacheStorage",
+        "~/.var/app/com.slack.Slack/config/Slack/Cache"
+      ],
+      "guard_process": [
+        "slack"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "app.discord.cache",
+      "name": "Discord cache",
+      "description": "What Discord (an Electron app) keeps to start and draw faster: downloaded pages, compiled scripts, graphics data. It fills again as the app runs; close Discord first.",
+      "group": "safe",
+      "tags": [
+        "electron"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CONFIG_HOME}/discord/Cache",
+        "${XDG_CONFIG_HOME}/discord/Code Cache",
+        "${XDG_CONFIG_HOME}/discord/GPUCache",
+        "${XDG_CONFIG_HOME}/discord/Service Worker/CacheStorage",
+        "~/.var/app/com.discordapp.Discord/config/discord/Cache"
+      ],
+      "guard_process": [
+        "Discord",
+        "discord"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "app.teams.cache",
+      "name": "Microsoft Teams cache",
+      "description": "What Microsoft Teams (an Electron app) keeps to start and draw faster: downloaded pages, compiled scripts, graphics data. It fills again as the app runs; close Microsoft Teams first.",
+      "group": "safe",
+      "tags": [
+        "electron"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CONFIG_HOME}/Microsoft/Microsoft Teams/Cache",
+        "${XDG_CONFIG_HOME}/Microsoft/Microsoft Teams/Code Cache",
+        "${XDG_CONFIG_HOME}/Microsoft/Microsoft Teams/GPUCache",
+        "${XDG_CONFIG_HOME}/Microsoft/Microsoft Teams/Service Worker/CacheStorage"
+      ],
+      "guard_process": [
+        "teams"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "app.element.cache",
+      "name": "Element cache",
+      "description": "What Element (an Electron app) keeps to start and draw faster: downloaded pages, compiled scripts, graphics data. It fills again as the app runs; close Element first.",
+      "group": "safe",
+      "tags": [
+        "electron"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CONFIG_HOME}/Element/Cache",
+        "${XDG_CONFIG_HOME}/Element/Code Cache",
+        "${XDG_CONFIG_HOME}/Element/GPUCache",
+        "${XDG_CONFIG_HOME}/Element/Service Worker/CacheStorage",
+        "~/.var/app/im.riot.Riot/config/Element/Cache"
+      ],
+      "guard_process": [
+        "element-desktop"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "app.signal.cache",
+      "name": "Signal cache",
+      "description": "What Signal (an Electron app) keeps to start and draw faster: downloaded pages, compiled scripts, graphics data. It fills again as the app runs; close Signal first.",
+      "group": "safe",
+      "tags": [
+        "electron"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CONFIG_HOME}/Signal/Cache",
+        "${XDG_CONFIG_HOME}/Signal/Code Cache",
+        "${XDG_CONFIG_HOME}/Signal/GPUCache",
+        "${XDG_CONFIG_HOME}/Signal/Service Worker/CacheStorage",
+        "~/.var/app/org.signal.Signal/config/Signal/Cache"
+      ],
+      "guard_process": [
+        "signal-desktop"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "app.obsidian.cache",
+      "name": "Obsidian cache",
+      "description": "What Obsidian (an Electron app) keeps to start and draw faster: downloaded pages, compiled scripts, graphics data. It fills again as the app runs; close Obsidian first.",
+      "group": "safe",
+      "tags": [
+        "electron"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CONFIG_HOME}/obsidian/Cache",
+        "${XDG_CONFIG_HOME}/obsidian/Code Cache",
+        "${XDG_CONFIG_HOME}/obsidian/GPUCache",
+        "${XDG_CONFIG_HOME}/obsidian/Service Worker/CacheStorage",
+        "~/.var/app/md.obsidian.Obsidian/config/obsidian/Cache"
+      ],
+      "guard_process": [
+        "obsidian"
+      ],
+      "checked_by_default": true
+    },
+    {
+      "id": "app.vscode.cached-data",
+      "name": "Visual Studio Code compiled code",
+      "description": "Compiled JavaScript of earlier VS Code versions and extensions (CachedData). VS Code makes what it needs again at its next start, which is then a little slower.",
+      "group": "safe",
+      "tags": [
+        "electron",
+        "editor"
+      ],
+      "action": "delete-contents",
+      "paths": [
+        "${XDG_CONFIG_HOME}/Code/CachedData",
+        "${XDG_CONFIG_HOME}/VSCodium/CachedData",
+        "${XDG_CONFIG_HOME}/Cursor/CachedData"
+      ],
+      "guard_process": [
+        "code",
+        "codium",
+        "cursor"
+      ],
+      "checked_by_default": true
+    }
+  ]
+}

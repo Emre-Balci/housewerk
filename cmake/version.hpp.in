@@ -1,0 +1,12 @@
+/// @file version.hpp
+/// @brief Version of Housewerk, generated from the VERSION file by CMake.
+
+#ifndef HOUSE_VERSION_HPP
+#define HOUSE_VERSION_HPP
+
+#define HOUSE_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
+#define HOUSE_VERSION_MINOR @PROJECT_VERSION_MINOR@
+#define HOUSE_VERSION_PATCH @PROJECT_VERSION_PATCH@
+#define HOUSE_VERSION_STRING "@PROJECT_VERSION@"
+
+#endif  // HOUSE_VERSION_HPP

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- Lets the Housewerk window start its engine as root (Engine, This computer as administrator): pkexec runs
+     the engine server of `housewerk`, which the window drives over a pipe. The window itself never runs as root. -->
+<policyconfig>
+  <vendor>Housewerk</vendor>
+  <action id="org.housewerk.serve">
+    <description>Run the Housewerk engine as administrator</description>
+    <message>Authentication is required to scan and clean system files and the files of every user</message>
+    <icon_name>edit-clear</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">@HOUSE_INSTALLED_PROGRAM@</annotate>
+  </action>
+</policyconfig>

@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest a tool or a change that Housewerk does not have
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you want to do and why you cannot do it now.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like
+      description: How it could work. A command line sketch helps.
+  - type: dropdown
+    id: frontend
+    attributes:
+      label: Where would you use it
+      options: ["Command line", "Window", "Both", "Light command line (old systems)"]
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution and version
+      placeholder: Debian 12

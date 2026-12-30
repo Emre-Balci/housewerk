@@ -1,0 +1,23 @@
+# Old findings, one per line: check | rule | file | source line. An entry stops working when its line changes, so
+# whoever touches the line fixes the finding. checks/baseline.py of the gate writes this file. The gate refuses new entries.
+control_flow | S-01 | /usr/include/c++/15/bits/stl_algo.h | __inplace_stable_sort(_RandomAccessIterator __first,
+control_flow | S-01 | /usr/include/c++/15/bits/stl_algo.h | __inplace_stable_sort(_RandomAccessIterator __first,
+control_flow | S-01 | /usr/include/c++/15/bits/stl_algo.h | __introsort_loop(_RandomAccessIterator __first,
+control_flow | S-01 | /usr/include/c++/15/bits/stl_algo.h | __introsort_loop(_RandomAccessIterator __first,
+control_flow | S-01 | /usr/include/c++/15/bits/stl_algo.h | __introsort_loop(_RandomAccessIterator __first,
+control_flow | S-01 | /usr/include/c++/15/bits/stl_algo.h | __introsort_loop(_RandomAccessIterator __first,
+control_flow | S-01 | /usr/include/c++/15/bits/stl_algo.h | __merge_adaptive_resize(_BidirectionalIterator __first,
+control_flow | S-01 | /usr/include/c++/15/bits/stl_algo.h | __merge_adaptive_resize(_BidirectionalIterator __first,
+control_flow | S-01 | /usr/include/c++/15/bits/stl_algo.h | __merge_without_buffer(_BidirectionalIterator __first,
+control_flow | S-01 | /usr/include/c++/15/bits/stl_algo.h | __merge_without_buffer(_BidirectionalIterator __first,
+control_flow | S-01 | /usr/include/c++/15/bits/stl_algo.h | __stable_sort_adaptive_resize(_RandomAccessIterator __first,
+control_flow | S-01 | /usr/include/c++/15/bits/stl_algo.h | __stable_sort_adaptive_resize(_RandomAccessIterator __first,
+control_flow | S-01 | /usr/include/c++/15/bits/stl_tree.h | _Rb_tree<_Key, _Val, _KeyOfValue, _Compare, _Alloc>::
+control_flow | S-01 | /usr/include/c++/15/bits/stl_tree.h | _Rb_tree<_Key, _Val, _KeyOfValue, _Compare, _Alloc>::
+control_flow | S-01 | /usr/include/c++/15/bits/stl_tree.h | _Rb_tree<_Key, _Val, _KeyOfValue, _Compare, _Alloc>::
+control_flow | S-01 | /usr/include/c++/15/bits/stl_tree.h | _Rb_tree<_Key, _Val, _KeyOfValue, _Compare, _Alloc>::
+control_flow | S-01 | /usr/include/c++/15/bits/stl_tree.h | _Rb_tree<_Key, _Val, _KeyOfValue, _Compare, _Alloc>::
+control_flow | S-01 | /usr/include/c++/15/bits/stl_tree.h | _Rb_tree<_Key, _Val, _KeyOfValue, _Compare, _Alloc>::
+control_flow | S-01 | /usr/include/c++/15/bits/stl_tree.h | _Rb_tree<_Key, _Val, _KoV, _Compare, _Alloc>::
+control_flow | S-01 | /usr/include/c++/15/bits/stl_tree.h | _Rb_tree<_Key, _Val, _KoV, _Compare, _Alloc>::
+control_flow | S-01 | /usr/include/c++/15/bits/stl_tree.h | _Rb_tree<_Key, _Val, _KoV, _Compare, _Alloc>::
