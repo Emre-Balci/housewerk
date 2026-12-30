@@ -14,6 +14,11 @@ All notable changes to this project are documented here. The format is based on
 - The terminal UI is bordwerk, the successor of Deck, with its later fixes: pastes, copies and moves in the file manager,
   long output, stopping programs. It writes its settings only when one has changed.
 
+### Fixed
+
+- Changing a setting in a JSON file with comments (such as VS Code's) wrote the new line into a comment, when the last
+  setting had a comment with a comma in front of its trailing comma. Found by the fuzzer of the merge gate.
+
 ### Added
 
 - A text editor of Housewerk's own, to edit files while browsing: `housewerk edit FILE` (also in `housewerk-light`),

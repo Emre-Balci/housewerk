@@ -126,6 +126,7 @@ struct ObjectShape final {
     bool has_members{false};
     std::size_t after_last{0U};  ///< one past the last member's value
     bool trailing_comma{false};  ///< a comma follows the last member
+    std::size_t comma{0U};       ///< its position, when there is one
 };
 
 [[nodiscard]] takt::Status read_object(const std::string_view text, const std::string_view key, ObjectShape& shape) {
@@ -170,6 +171,7 @@ struct ObjectShape final {
         valid = cursor.skip_blank();
         if (valid && (cursor.peek() == ',')) {
             shape.trailing_comma = true;
+            shape.comma = cursor.position();
             cursor.advance();
         } else if (valid && (cursor.peek() != '}')) {
             valid = false;
@@ -216,10 +218,9 @@ Expected<std::string> set_jsonc_member(const std::string_view text, const std::s
         // After the last member: its comma (if it has none), a new line, and the member, indented like settings files.
         result = std::string{text.substr(0U, shape.after_last)};
         if (shape.trailing_comma) {
-            const std::size_t comma{text.find(',', shape.after_last)};
-            result += text.substr(shape.after_last, (comma + 1U) - shape.after_last);
+            result += text.substr(shape.after_last, (shape.comma + 1U) - shape.after_last);
             result += "\n    " + quoted_key + ": " + std::string{value};
-            result += text.substr(comma + 1U);
+            result += text.substr(shape.comma + 1U);
         } else {
             result += ",\n    " + quoted_key + ": " + std::string{value};
             result += text.substr(shape.after_last);

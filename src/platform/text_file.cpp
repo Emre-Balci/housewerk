@@ -46,15 +46,15 @@ private:
 [[nodiscard]] FileIdentity identity_of(const struct stat& info) noexcept {
     FileIdentity identity{};
     identity.exists = true;
-    identity.device = static_cast<std::uint64_t>(info.st_dev);
-    identity.inode = static_cast<std::uint64_t>(info.st_ino);
+    identity.device = std::uint64_t{info.st_dev};
+    identity.inode = std::uint64_t{info.st_ino};
     identity.size = (info.st_size > 0) ? static_cast<std::uint64_t>(info.st_size) : 0U;
     identity.modified_ns =
         (static_cast<std::int64_t>(info.st_mtim.tv_sec) * 1000000000) + static_cast<std::int64_t>(info.st_mtim.tv_nsec);
     identity.mode = static_cast<std::uint32_t>(info.st_mode) & kPermissionBits;
     identity.uid = info.st_uid;
     identity.gid = info.st_gid;
-    identity.links = static_cast<std::uint64_t>(info.st_nlink);
+    identity.links = std::uint64_t{info.st_nlink};
     return identity;
 }
 
@@ -75,8 +75,7 @@ private:
         return (errno == ELOOP) ? takt::Status::kPermissionDenied : status_of_errno(errno);
     }
     struct stat info{};
-    if ((::fstat(file.get(), &info) != 0) || !S_ISREG(info.st_mode) ||
-        (static_cast<std::uint64_t>(info.st_ino) != now.inode)) {
+    if ((::fstat(file.get(), &info) != 0) || !S_ISREG(info.st_mode) || (std::uint64_t{info.st_ino} != now.inode)) {
         return takt::Status::kPermissionDenied;
     }
     const takt::Status written{write_all(file.get(), content)};
