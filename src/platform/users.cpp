@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <mutex>
 #include <type_traits>
 #include <utility>
 
@@ -73,17 +74,20 @@ template <std::size_t N>
 
 [[nodiscard]] std::vector<Account> accounts_from_nss() {
     std::vector<Account> accounts{};
-    // getpwent() keeps its position in static state, so it is called only during start-up (see users.hpp).
-    ::setpwent();                            // NOLINT(concurrency-mt-unsafe): start-up only, see users.hpp
-    for (const passwd* entry{::getpwent()};  // NOLINT(concurrency-mt-unsafe): start-up only
+    // getpwent() keeps its position and its entry in static state, and jobs on several threads list the accounts: one
+    // at a time. Nothing else in Housewerk calls these functions, and no entry is used after the lock.
+    static std::mutex listing{};
+    const std::scoped_lock lock{listing};
+    ::setpwent();                            // NOLINT(concurrency-mt-unsafe): under the lock
+    for (const passwd* entry{::getpwent()};  // NOLINT(concurrency-mt-unsafe): under the lock
          (entry != nullptr) && (accounts.size() < kMaxAccounts);
-         entry = ::getpwent()) {  // NOLINT(concurrency-mt-unsafe): start-up only
+         entry = ::getpwent()) {  // NOLINT(concurrency-mt-unsafe): under the lock
         if ((entry->pw_name != nullptr) && (entry->pw_dir != nullptr) && (entry->pw_shell != nullptr)) {
             accounts.push_back(
                 make_account(entry->pw_name, entry->pw_uid, entry->pw_gid, entry->pw_dir, entry->pw_shell));
         }
     }
-    ::endpwent();  // NOLINT(concurrency-mt-unsafe): start-up only
+    ::endpwent();  // NOLINT(concurrency-mt-unsafe): under the lock
     return accounts;
 }
 

@@ -32,7 +32,7 @@ struct Account final {
 /// @return every account. On the real system (an empty roots.prefix) through getpwent(), so accounts of LDAP, SSSD
 ///         and other NSS sources count too (a static musl build sees only /etc/passwd); with a prefix, from
 ///         <prefix>/etc/passwd. kNotFound when no account could be read.
-/// @pre no other thread calls getpwent() or getpwnam() meanwhile: call it during start-up.
+/// Any thread may call it: calls wait for one another, as long as an NSS source takes to answer.
 [[nodiscard]] Expected<std::vector<Account>> read_accounts(const SystemRoots& roots);
 
 /// The range of uids that belong to people, from login.defs (UID_MIN, UID_MAX); 1000 to 60000 by default.

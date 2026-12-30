@@ -16,6 +16,8 @@ All notable changes to this project are documented here. The format is based on
 
 ### Fixed
 
+- The window could mix up user accounts, such as one account's name with another's home folder, when two of its jobs
+  listed them at the same time. The listings now wait for one another.
 - Changing a setting in a JSON file with comments (such as VS Code's) wrote the new line into a comment, when the last
   setting had a comment with a comma in front of its trailing comma. Found by the fuzzer of the merge gate.
 
